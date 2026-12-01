@@ -30,6 +30,139 @@ function summaryRows(r) {
   return rows;
 }
 
+const PICKS_KEY = "internals_picks_v1";
+
+const readPicks = () => {
+  try {
+    return JSON.parse(localStorage.getItem(PICKS_KEY) || "{}") || {};
+  } catch {
+    return {};
+  }
+};
+
+const writePick = (key, value) => {
+  try {
+    localStorage.setItem(PICKS_KEY, JSON.stringify({ ...readPicks(), [key]: value }));
+  } catch {
+    /* storage unavailable: the choices just last until the sheet closes */
+  }
+};
+
+const round2 = (n) => Math.round(n * 100) / 100;
+
+/**
+ * For a component ERP has not totalled yet (often because of choice questions: answer 3 or 4, 5 or 6):
+ * tick the questions that count and the marks are added up here. It is an estimate and stays on this phone.
+ */
+function PickQuestions({ reading, storeKey, heading }) {
+  const [pick, setPick] = useState(() => {
+    const saved = readPicks()[storeKey] || {};
+    return {
+      off: saved.off || [],
+      outOf: saved.outOf ?? "",
+      weight: saved.weight ?? (reading.weight > 0 ? String(reading.weight) : ""),
+    };
+  });
+
+  const update = (next) => {
+    setPick(next);
+    writePick(storeKey, next);
+  };
+  const toggle = (label) =>
+    update({ ...pick, off: pick.off.includes(label) ? pick.off.filter((l) => l !== label) : [...pick.off, label] });
+
+  const counted = reading.parts.filter((part) => part.kind === null && !pick.off.includes(part.label));
+  const sum = round2(counted.reduce((total, part) => total + (parseFloat(part.value) || 0), 0));
+  const outOf = parseFloat(pick.outOf);
+  const weight = parseFloat(pick.weight);
+  const estimate = outOf > 0 && weight > 0 ? round2((sum / outOf) * weight) : null;
+
+  return (
+    <>
+      <p className="np-note" style={{ marginBottom: 14 }}>
+        ERP hasn't fully calculated this one yet. Tick the ones that count and we'll add them up. This is only an
+        estimate.
+      </p>
+
+      <h3 className="np-shelf__title" style={{ margin: "0 0 8px" }}>{heading}</h3>
+      <div className="np-reglist">
+        {reading.parts.map((part) => {
+          const hasMarks = part.kind === null;
+          const on = hasMarks && !pick.off.includes(part.label);
+          return (
+            <label
+              key={part.label}
+              className="np-reglist__row"
+              style={{ cursor: hasMarks ? "pointer" : "default", opacity: hasMarks ? 1 : 0.55 }}
+            >
+              <span style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                <input
+                  type="checkbox"
+                  checked={on}
+                  disabled={!hasMarks}
+                  onChange={() => toggle(part.label)}
+                  style={{ width: 18, height: 18, accentColor: "var(--np-acid)" }}
+                />
+                {part.label}
+              </span>
+              <b>{formatMark(part.value)}</b>
+            </label>
+          );
+        })}
+      </div>
+
+      <div className="np-reglist" style={{ marginTop: 14 }}>
+        <div className="np-reglist__row">
+          <span>Counted so far</span>
+          <b>{formatMark(sum)}</b>
+        </div>
+        {estimate !== null && (
+          <div className="np-reglist__row">
+            <span>Weighted estimate</span>
+            <b>{formatMark(estimate)}</b>
+          </div>
+        )}
+      </div>
+
+      <div className="np-row" style={{ marginTop: 14 }}>
+        <div className="np-field">
+          <div className="np-field__head">
+            <label className="np-field__label" htmlFor="np-pick-outof">Out of</label>
+          </div>
+          <input
+            id="np-pick-outof"
+            className="np-field__input"
+            type="number"
+            inputMode="decimal"
+            min="0"
+            placeholder="50"
+            value={pick.outOf}
+            onChange={(e) => update({ ...pick, outOf: e.target.value })}
+          />
+        </div>
+        <div className="np-field">
+          <div className="np-field__head">
+            <label className="np-field__label" htmlFor="np-pick-weight">Weight</label>
+          </div>
+          <input
+            id="np-pick-weight"
+            className="np-field__input"
+            type="number"
+            inputMode="decimal"
+            min="0"
+            placeholder="14"
+            value={pick.weight}
+            onChange={(e) => update({ ...pick, weight: e.target.value })}
+          />
+        </div>
+      </div>
+      <p className="np-note" style={{ marginTop: 10 }}>
+        Fill in the paper's total marks and its weight to see the weighted marks. Your choices stay on this phone only.
+      </p>
+    </>
+  );
+}
+
 export default function NeoInternals() {
   const location = useLocation();
   const friend = location.state?.friendCredentials || null;
@@ -241,7 +374,7 @@ export default function NeoInternals() {
               <p className="np-note">Not published yet.</p>
             ) : (
               <>
-                {detailReading.state !== "ok" && (
+                {detailReading.state !== "ok" && detailReading.parts.length === 0 && (
                   <p className="np-note" style={{ marginBottom: 14 }}>
                     ERP hasn't fully calculated this one yet, so these numbers aren't final.
                   </p>
@@ -258,7 +391,16 @@ export default function NeoInternals() {
                   </div>
                 )}
 
-                {detailReading.parts.length > 0 && (
+                {detailReading.parts.length > 0 && detailReading.state !== "ok" && (
+                  <PickQuestions
+                    key={`${friend?.username || "me"}|${detail.course.course_code}|${detail.component.name}`}
+                    reading={detailReading}
+                    storeKey={`${friend?.username || "me"}|${detail.course.course_code}|${detail.component.name}`}
+                    heading={detail.component.kind === "formative" ? "By course outcome" : "By question"}
+                  />
+                )}
+
+                {detailReading.parts.length > 0 && detailReading.state === "ok" && (
                   <>
                     <h3 className="np-shelf__title" style={{ margin: "20px 0 8px" }}>
                       {detail.component.kind === "formative" ? "By course outcome" : "By question"}
