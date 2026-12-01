@@ -1,13 +1,33 @@
 {
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
+  "redirects": [
+    {
+      "source": "/kl-calculator",
+      "destination": "/kl-attendance-calculator",
+      "permanent": true
+    }
+  ],
   "rewrites": [
+    {
+      "source": "/kl-attendance-calculator",
+      "destination": "/kl-attendance-calculator.html"
+    },
     {
       "source": "/(.*)",
       "destination": "/index.html"
     }
   ],
   "headers": [
+    {
+      "source": "/(home|attendance|timetable|grades|internals|exam|profile|subjects|maddys)(/.*)?",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex"
+        }
+      ]
+    },
     {
       "source": "/index.html",
       "headers": [
