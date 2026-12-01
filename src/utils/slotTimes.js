@@ -1,5 +1,5 @@
 // Utility to detect campus and get appropriate slot times
-// Pattern: XX000XXXXX (positions 3,4,5 are zeros) = Vijayawada
+// Pattern: XX0?0XXXXX (digit 3 is 0, digit 4 is anything, digit 5 is 0) = Vijayawada
 // Any other 10-digit pattern = Hyderabad
 
 // Vijayawada slot times (14 slots)
@@ -54,9 +54,8 @@ export function detectCampus(username) {
     return 'vijayawada';
   }
 
-  // Check pattern: XX000XXXXX (positions 3, 4, 5 are zeros, 0-indexed: positions 2, 3, 4)
-  // Pattern: first 2 digits, then 3 zeros, then 5 more digits
-  if (digits[2] === '0' && digits[3] === '0' && digits[4] === '0') {
+  // Digits 3 and 5 (0-indexed 2 and 4) are zeros and digit 4 can be anything: 000, 010, 020 ...
+  if (digits[2] === '0' && digits[4] === '0') {
     return 'vijayawada';
   }
 
