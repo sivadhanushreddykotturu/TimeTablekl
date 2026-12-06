@@ -22,7 +22,7 @@ export default function NeoLogin() {
         <LoginForm onSuccess={() => navigate("/home", { replace: true })} />
 
         <p className="np-foot">
-          Just need the numbers? <Link to="/kl-calculator">Open the attendance calculator</Link>
+          Just need the numbers? <Link to="/kl-attendance-calculator">Open the attendance calculator</Link>
         </p>
       </main>
     </div>

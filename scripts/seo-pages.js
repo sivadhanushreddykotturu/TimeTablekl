@@ -19,6 +19,9 @@ const PAGES = [
       "Free KL University attendance calculator: exact ERP percentage with LTPS weighting, TCBR support, weighted average and a sick-day planner. Check how many classes you can miss.",
     keywords:
       "KL Calculator, KL University attendance calculator, KL attendance calculator, attendance percentage, KL ERP, weighted average calculator",
+    heading: "KL Attendance Calculator",
+    intro:
+      "Free KL University attendance calculator: your exact ERP percentage with LTPS weighting and TCBR support, a weighted average, and a sick-day planner that shows how many classes you can miss. No sign-up needed. This page needs JavaScript to run.",
   },
 ];
 
@@ -49,6 +52,13 @@ PAGES.forEach((page) => {
   html = meta(html, "property", "og:url", url);
   html = meta(html, "name", "twitter:title", page.title);
   html = meta(html, "name", "twitter:description", page.description);
+  // what a crawler reads before the app runs: this page's own text, not the home page's
+  html = replaceTag(
+    html,
+    /<noscript>[\s\S]*?<\/noscript>/i,
+    `<noscript><main style="font-family: sans-serif; color: #f5f7f8; padding: 32px 20px; max-width: 640px; margin: 0 auto;"><h1>${escape(page.heading)}</h1><p>${escape(page.intro)}</p><p><a href="${SITE}/" style="color: #f5f7f8;">KL Timetable &amp; Attendance</a></p></main></noscript>`,
+    "<noscript>"
+  );
 
   writeFileSync(join(dist, page.file), html);
   console.log(`seo-pages: wrote dist/${page.file} (${url})`);
