@@ -1,6 +1,10 @@
 // Utility to detect campus and get appropriate slot times
-// Pattern: XX0?0XXXXX (digit 3 is 0, digit 4 is anything, digit 5 is 0) = Vijayawada
-// Any other 10-digit pattern = Hyderabad
+// The campus saved from the ERP profile decides: "KLVZA" = Vijayawada, any other code = Hyderabad.
+// Until it is known (or for a friend, whose profile isn't read) the ID pattern is used:
+// XX0?0XXXXX (digit 3 is 0, digit 4 is anything, digit 5 is 0) = Vijayawada, any other 10-digit ID = Hyderabad.
+import { readProfile } from './profileCache.js';
+
+const VIJAYAWADA_CAMPUS = 'KLVZA';
 
 // Vijayawada slot times (14 slots)
 export const vijayawadaSlotTimes = {
@@ -36,7 +40,7 @@ export const hyderabadSlotTimes = {
 };
 
 /**
- * Detects campus based on username pattern
+ * Campus of an ID: the saved ERP campus when we have it, otherwise the ID pattern
  * @param {string} username - 10-digit username/ID
  * @returns {string} 'vijayawada' or 'hyderabad'
  */
@@ -44,6 +48,11 @@ export function detectCampus(username) {
   if (!username || typeof username !== 'string') {
     // Default to vijayawada if username is not available
     return 'vijayawada';
+  }
+
+  const campus = (readProfile(username)?.campus || '').trim().toUpperCase();
+  if (campus) {
+    return campus === VIJAYAWADA_CAMPUS ? 'vijayawada' : 'hyderabad';
   }
 
   // Remove any non-digit characters and check if it's 10 digits

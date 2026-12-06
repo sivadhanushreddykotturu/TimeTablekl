@@ -2,6 +2,10 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App";
 import "./index.css";
+import { watchErpRequests } from "./utils/hostel.js";
+
+// Campus and hostel status are fetched once, the first time the app talks to the ERP without them
+watchErpRequests();
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
