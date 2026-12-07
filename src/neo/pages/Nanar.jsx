@@ -131,8 +131,11 @@ export default function Nanar() {
 
   const step = day == null ? 0 : start == null ? 1 : length == null ? 2 : block === undefined ? 3 : 4;
 
-  // keep the newest message in view (once more after the typing dots are replaced by the text)
+  // keep the newest message in view as the chat grows (once more after the typing dots are replaced by the text);
+  // not when the page first opens (even from a prefilled link), which should start at the top
+  const touched = useRef(false);
   useEffect(() => {
+    if (!touched.current) return undefined;
     const scroll = () => end.current?.scrollIntoView({ behavior: "smooth", block: "end" });
     scroll();
     const later = setTimeout(scroll, 460);
@@ -201,7 +204,7 @@ export default function Nanar() {
   const first = prefilled ? 0 : 380; // the opening line shows straight away
 
   return (
-    <NeoShell onRefresh={async () => retry()}>
+    <NeoShell stickyTop onRefresh={async () => retry()}>
       <div className="np-pagehead">
         <div className="np-pagehead__row">
           <h1 className="np-pagehead__title">Nanar</h1>
@@ -209,7 +212,7 @@ export default function Nanar() {
         <p className="np-note" style={{ marginTop: 6 }}>your empty-classroom finder</p>
       </div>
 
-      <div className="np-chat">
+      <div className="np-chat" onClickCapture={() => { touched.current = true; }}>
         <Say delay={0}>Hey, I'm Nanar 👋 I sniff out empty classrooms so you've got somewhere to chill. Which day are we talking about?</Say>
 
         {step === 0 ? (
