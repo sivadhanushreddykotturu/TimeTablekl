@@ -15,6 +15,7 @@ import {
   MdPhotoCamera,
   MdImage,
   MdExitToApp,
+  MdMeetingRoom,
   MdMenuBook,
 } from "react-icons/md";
 import { FiGithub, FiLinkedin } from "react-icons/fi";
@@ -45,6 +46,7 @@ import { getCurrentAcademicYearOptions } from "../../config/api.js";
 import { clearInternals, internalsEnabled } from "../../utils/internals.js";
 import { clearHostelStatus, hostelEnabled, useHostelState } from "../../utils/hostel.js";
 import { outpassEnabled } from "../../utils/outpass.js";
+import { roomsEnabled } from "../../utils/rooms.js";
 import { hasExamSeating } from "../../utils/slotTimes";
 import { clearHandouts, handoutsEnabled } from "../../utils/handouts.js";
 import HostelCheckModal from "../components/HostelCheckModal.jsx";
@@ -320,6 +322,14 @@ export default function NeoProfile() {
             title="Internals"
             description="Marks inside each course"
             onClick={() => navigate("/internals")}
+          />
+        )}
+        {roomsEnabled() && (
+          <SettingsRow
+            icon={<MdMeetingRoom size={24} />}
+            title="Free rooms"
+            description="Ask Nanar which classrooms are empty"
+            onClick={() => navigate("/nanar")}
           />
         )}
         {handoutsEnabled() && (

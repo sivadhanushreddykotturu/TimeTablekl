@@ -23,6 +23,7 @@ const pages = {
   internals: () => import("./neo/pages/Internals.jsx"),
   outpass: () => import("./neo/pages/Outpass.jsx"),
   handouts: () => import("./neo/pages/Handouts.jsx"),
+  nanar: () => import("./neo/pages/Nanar.jsx"),
   subjects: () => import("./neo/pages/Subjects.jsx"),
   maddys: () => import("./neo/pages/Maddys.jsx"),
   maddyClass: () => import("./neo/pages/MaddyClassInfo.jsx"),
@@ -39,6 +40,7 @@ const GradesPage = lazy(pages.grades);
 const InternalsPage = lazy(pages.internals);
 const OutpassPage = lazy(pages.outpass);
 const HandoutsPage = lazy(pages.handouts);
+const NanarPage = lazy(pages.nanar);
 const SubjectsPage = lazy(pages.subjects);
 const MaddysPage = lazy(pages.maddys);
 const MaddyClassInfo = lazy(pages.maddyClass);
@@ -124,6 +126,7 @@ function App() {
                   <Route path="/internals" element={<InternalsPage />} />
                   <Route path="/outpass" element={<OutpassPage />} />
                   <Route path="/handouts" element={<HandoutsPage />} />
+                  <Route path="/nanar" element={<NanarPage />} />
                   <Route path="/profile" element={<ProfilePage />} />
                   <Route path="/exam" element={<ExamRoute />} />
                   <Route path="/kl-calculator" element={<CalculatorPage />} />

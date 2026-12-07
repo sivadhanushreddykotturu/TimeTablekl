@@ -20,7 +20,7 @@
   ],
   "headers": [
     {
-      "source": "/(home|attendance|timetable|grades|internals|outpass|handouts|exam|profile|subjects|maddys)(/.*)?",
+      "source": "/(home|attendance|timetable|grades|internals|outpass|handouts|nanar|exam|profile|subjects|maddys)(/.*)?",
       "headers": [
         {
           "key": "X-Robots-Tag",

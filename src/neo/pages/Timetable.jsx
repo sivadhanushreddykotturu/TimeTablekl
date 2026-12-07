@@ -4,6 +4,7 @@ import { FiShare2, FiGrid } from "react-icons/fi";
 import NeoShell, { NeoModal } from "../Shell.jsx";
 import TimetableChangesModal from "../components/TimetableChangesModal.jsx";
 import SubjectNameSheet from "../components/SubjectNameSheet.jsx";
+import GapRooms from "../components/GapRooms.jsx";
 import { ClassProgressBar } from "../components/ClassTimer.jsx";
 import Toast from "../../components/Toast.jsx";
 import GuestAuthModal from "../../components/GuestAuthModal.jsx";
@@ -11,6 +12,7 @@ import GuestAuthModal from "../../components/GuestAuthModal.jsx";
 import { getCredentials } from "../../../utils/storage.js";
 import { trackEvent } from "../../utils/analytics";
 import { getSlotTimes, getMaxSlots, formatTimeStr } from "../../utils/slotTimes";
+import { roomsEnabled, roomSlots } from "../../utils/rooms";
 import { useNowTick } from "../../hooks/useNowTick";
 import { useTimetable } from "../../hooks/useTimetable";
 import { shareTimetableImage } from "../utils/exportTimetable";
@@ -103,6 +105,7 @@ export default function NeoTimetable() {
     }
   };
 
+  const freeRoomsOn = roomsEnabled();
   const slotTimes = getSlotTimes();
   const maxSlots = getMaxSlots();
 
@@ -187,9 +190,18 @@ export default function NeoTimetable() {
                     .join(" · ");
                   return (
                     <React.Fragment key={block.startSlot}>
-                      {gap >= MIN_GAP_SHOWN && (
-                        <div className="np-gap">{formatDuration(gap)} free</div>
-                      )}
+                      {gap >= MIN_GAP_SHOWN &&
+                        (freeRoomsOn && block.startSlot - 1 >= blocks[index - 1].endSlot + 1 && block.startSlot - 1 <= roomSlots() ? (
+                          <GapRooms
+                            day={activeDay}
+                            from={blocks[index - 1].endSlot + 1}
+                            to={block.startSlot - 1}
+                            minutes={gap}
+                            classRooms={[blocks[index - 1].room, block.room].filter(Boolean)}
+                          />
+                        ) : (
+                          <div className="np-gap">{formatDuration(gap)} free</div>
+                        ))}
                       <div
                         className={`np-slot${block.status === "live" ? " is-live" : ""}${block.status === "done" ? " is-done" : ""}`}
                         style={{ "--hue": subjectHue(block.code), cursor: "pointer" }}
