@@ -231,7 +231,7 @@ function Wordmark() {
      onBack        : overrides what the back button does on sub-pages
    ============================================================ */
 
-export default function NeoShell({ children, onRefresh, refreshLabel, onBack, autoSyncing = false }) {
+export default function NeoShell({ children, onRefresh, refreshLabel, onBack, autoSyncing = false, stickyTop = false }) {
   const navigate = useNavigate();
   const location = useLocation();
   const { registerSyncHandler, setIsSyncing } = useSync();
@@ -299,7 +299,7 @@ export default function NeoShell({ children, onRefresh, refreshLabel, onBack, au
         </div>
       )}
       <div className="np-app__inner">
-        <header className="np-topbar">
+        <header className={`np-topbar${stickyTop ? " np-topbar--sticky" : ""}`}>
           {isTab ? (
             <Link to="/home" className="np-topbar__brand" aria-label="TimeTable home">
               <span className="np-topbar__tile">kl</span>

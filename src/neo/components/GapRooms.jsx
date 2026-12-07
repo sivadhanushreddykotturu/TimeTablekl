@@ -96,7 +96,7 @@ export default function GapRooms({ day, from, to, minutes, classRooms }) {
           {found && (
             <p className="np-gaprooms__foot">
               Free means no class is scheduled there. Nanar can make mistakes, so peek in first.{" "}
-              <Link to={`/nanar?day=${day}&from=${from}&to=${to}`} className="np-gaprooms__link">Ask Nanar</Link> for another time or block.
+              <Link to="/nanar" className="np-gaprooms__link">Ask Nanar</Link> for another time or block.
             </p>
           )}
         </div>

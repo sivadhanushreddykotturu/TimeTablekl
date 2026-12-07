@@ -84,6 +84,14 @@ body.np-body .np-field__input:focus,
   height: var(--np-topbar-h);
 }
 
+/* long screens (Nanar's chat) keep the back and sync buttons in view while the page scrolls */
+.np-topbar--sticky {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: linear-gradient(var(--np-void) 78%, transparent);
+}
+
 .np-topbar__brand {
   display: flex;
   align-items: center;
