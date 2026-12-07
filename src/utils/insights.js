@@ -141,7 +141,7 @@ export function buildInsights(state, { now = new Date(), limit = 3 } = {}) {
       const lastEnd = blocks[blocks.length - 1];
       const dayText = `${blocks.length - left.length} of ${blocks.length} done · finishes at ${hhmm(lastEnd.end)}`;
       if (blocks.length >= 5 || classMinutes >= 300) {
-        add(50, { id: "day", icon: "day", tone: "info", title: `Packed day: ${formatDuration(classMinutes)} of class`, text: dayText });
+        // a full day needs no comment
       } else if (blocks.length <= 2) {
         add(48, { id: "day", icon: "day", tone: "good", title: "Light day", text: dayText });
       } else {
