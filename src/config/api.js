@@ -39,6 +39,9 @@ export const API_CONFIG = {
   // Course handouts: the semester's list, and one parsed handout (lazy-load via target_href)
   HANDOUTS_URL: import.meta.env.VITE_HANDOUTS_URL,
   HANDOUT_DETAIL_URL: import.meta.env.VITE_HANDOUT_DETAIL_URL,
+
+  // Free classrooms (Vijayawada): every room's booked slots in one small response
+  ROOMS_URL: import.meta.env.VITE_ROOMS_URL,
 };
 
 // Semester mapping

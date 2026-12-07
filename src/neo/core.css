@@ -2878,3 +2878,281 @@ body.np-body button.np-notice__close:hover { background: color-mix(in srgb, var(
     );
   }
 }
+
+/* ============================================================
+   FREE ROOMS: the tappable gap in the Week, and Nanar
+   ============================================================ */
+
+.np-gaprooms { margin: 2px 0; }
+
+body.np-body button.np-gaprooms__bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 0;
+  padding: 6px 14px;
+  background: transparent;
+  border: none;
+  border-radius: var(--np-r-sm);
+  color: var(--np-faint);
+  font: 500 12px/1 var(--np-font-ui);
+  letter-spacing: 0;
+  text-transform: none;
+  cursor: pointer;
+}
+
+.np-gaprooms__bar::before,
+.np-gaprooms__bar::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--np-line);
+}
+
+.np-gaprooms__bar > span:first-child { order: 0; }
+.np-gaprooms__bar::before { order: -1; }
+.np-gaprooms__bar > span:last-child { order: 1; }
+.np-gaprooms__bar::after { order: 2; }
+
+body.np-body button.np-gaprooms__bar:hover { background: transparent; color: var(--np-soft); border: none; }
+
+.np-gaprooms__hint {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 8px 4px 10px;
+  border-radius: var(--np-r-full);
+  background: var(--np-carbon);
+  color: var(--np-soft);
+}
+
+.np-gaprooms__hint svg { transition: transform var(--np-fast) var(--np-ease); }
+.np-gaprooms.is-open .np-gaprooms__hint svg { transform: rotate(180deg); }
+
+.np-gaprooms__panel {
+  margin: 6px 0 10px;
+  padding: 14px;
+  border-radius: var(--np-r);
+  background: var(--np-carbon);
+  border: 1px solid var(--np-line);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.np-gaprooms__when { margin: 0; font: 700 12px/1.2 var(--np-font-ui); color: var(--np-soft); }
+.np-gaprooms__note,
+.np-gaprooms__foot { margin: 0; font: 500 12.5px/1.4 var(--np-font-ui); color: var(--np-muted); }
+.np-gaprooms__label { margin: 0 0 8px; font: 500 12.5px/1.2 var(--np-font-ui); color: var(--np-muted); }
+.np-gaprooms__label b { color: var(--np-cream); font-weight: 700; }
+.np-gaprooms__group { display: flex; flex-direction: column; }
+
+body.np-body button.np-gaprooms__link,
+a.np-gaprooms__link {
+  min-height: 0;
+  padding: 0;
+  background: none;
+  border: none;
+  color: var(--np-cream);
+  font: inherit;
+  text-decoration: underline;
+  letter-spacing: 0;
+  text-transform: none;
+  cursor: pointer;
+}
+
+body.np-body button.np-gaprooms__link:hover { background: none; border: none; color: var(--np-cream); }
+
+.np-roomchip {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 10px;
+  border-radius: var(--np-r-full);
+  background: var(--np-panel);
+  color: var(--np-cream);
+  font: 600 12.5px/1 var(--np-font-ui);
+  font-variant-numeric: tabular-nums;
+  text-decoration: none;
+}
+
+body.np-body button.np-roomchip--more,
+a.np-roomchip--block {
+  min-height: 0;
+  border: 1px dashed var(--np-faint);
+  background: transparent;
+  color: var(--np-soft);
+  letter-spacing: 0;
+  text-transform: none;
+  cursor: pointer;
+}
+
+body.np-body button.np-roomchip--more:hover { background: transparent; color: var(--np-cream); border: 1px dashed var(--np-soft); }
+
+/* ---------- Nanar ---------- */
+
+.np-chat {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-bottom: calc(var(--np-nav-h) + 28px);
+}
+
+.np-chat__end { scroll-margin-bottom: calc(var(--np-nav-h) + 20px); height: 1px; }
+.np-chat__foot { text-align: center; margin-top: 6px; }
+.np-chat__disclaimer { opacity: 0.8; margin-top: 14px; }
+
+@keyframes np-pop {
+  from { opacity: 0; transform: translateY(10px) scale(0.96); }
+}
+
+@keyframes np-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.1); }
+}
+
+@keyframes np-dot {
+  0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+  30% { transform: translateY(-4px); opacity: 1; }
+}
+
+.np-say {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+  max-width: 100%;
+  animation: np-pop 260ms var(--np-ease) both;
+}
+
+.np-nanar-face {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--np-acid);
+}
+
+.np-nanar-face i {
+  width: 5px;
+  height: 8px;
+  border-radius: 3px;
+  background: var(--np-acid-text);
+  animation: np-blink 4.6s infinite;
+}
+
+.np-nanar-face i + i { animation-delay: 0.04s; }
+
+.np-bubble {
+  padding: 12px 15px;
+  border-radius: 20px;
+  font: 500 15px/1.45 var(--np-font-ui);
+  overflow-wrap: anywhere;
+}
+
+.np-bubble--nanar {
+  min-width: 0;
+  background: var(--np-carbon);
+  border: 1px solid var(--np-line);
+  border-bottom-left-radius: 6px;
+  color: var(--np-cream);
+}
+
+.np-bubble--nanar b { font-weight: 700; }
+
+.np-typing { display: inline-flex; gap: 4px; padding: 5px 2px; }
+.np-typing i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--np-soft);
+  animation: np-dot 1s infinite;
+}
+.np-typing i:nth-child(2) { animation-delay: 0.15s; }
+.np-typing i:nth-child(3) { animation-delay: 0.3s; }
+
+body.np-body button.np-bubble--you {
+  align-self: flex-end;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  min-height: 0;
+  max-width: 86%;
+  background: var(--np-acid);
+  color: var(--np-acid-text);
+  border: none;
+  border-bottom-right-radius: 6px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  text-align: right;
+  cursor: pointer;
+  animation: np-pop 220ms var(--np-ease) both;
+}
+
+body.np-body button.np-bubble--you:hover { background: var(--np-acid-hover); color: var(--np-acid-text); border: none; }
+.np-bubble--you small { font: 600 11px/1 var(--np-font-ui); opacity: 0.5; }
+
+.np-opts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 2px 0 4px 38px;
+  animation: np-pop 260ms var(--np-ease) both;
+}
+
+.np-opts--grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.np-bubble .np-opts { margin: 10px 0 0; }
+
+body.np-body button.np-opt,
+.np-opt--date {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 10px 12px;
+  background: var(--np-carbon);
+  border: 1px solid var(--np-line);
+  border-radius: var(--np-r-full);
+  color: var(--np-cream);
+  font: 600 14px/1.15 var(--np-font-ui);
+  letter-spacing: 0;
+  text-transform: none;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: transform var(--np-fast) var(--np-ease), background var(--np-fast) var(--np-ease);
+}
+
+body.np-body button.np-opt:active,
+.np-opt--date:active { transform: scale(0.95); }
+
+body.np-body button.np-opt:hover { background: var(--np-panel); color: var(--np-cream); border: 1px solid var(--np-faint); }
+body.np-body button.np-opt.is-active { background: var(--np-acid); color: var(--np-acid-text); border-color: transparent; }
+body.np-body button.np-opt.is-dim { opacity: 0.45; }
+body.np-body button.np-opt.is-wide { grid-column: 1 / -1; }
+
+.np-opt--date { grid-column: span 2; white-space: nowrap; border-style: dashed; border-color: var(--np-faint); color: var(--np-soft); }
+.np-opt--date::before { content: "📅"; margin-right: 6px; }
+.np-opt--date input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.np-chat__floors { display: flex; flex-direction: column; gap: 14px; margin-top: 14px; }
+.np-chat__floor { display: flex; flex-direction: column; gap: 8px; }
+.np-chat__floorlabel { font: 700 11px/1 var(--np-font-ui); color: var(--np-muted); text-transform: uppercase; letter-spacing: 0.08em; }
+.np-chat .np-roomchip { padding: 8px 12px; font-size: 13.5px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .np-say, .np-opts, .np-bubble--you { animation: none; }
+  .np-nanar-face i, .np-typing i { animation: none; }
+}

@@ -108,7 +108,7 @@ export async function ensureProfile() {
 /** Call once at startup: any successful ERP request (and opening the app) fills in a missing profile. */
 export function watchErpRequests() {
   const urls = Object.entries(API_CONFIG)
-    .filter(([name, url]) => url && name !== "PROFILE_URL")
+    .filter(([name, url]) => url && name !== "PROFILE_URL" && name !== "ROOMS_URL") // the rooms grid isn't an ERP request
     .map(([, url]) => url);
   // the delay lets the login screen save the credentials, and the screen being loaded go first
   const soon = () => setTimeout(ensureProfile, 1500);
