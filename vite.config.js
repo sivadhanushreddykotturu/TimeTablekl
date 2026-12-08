@@ -16,7 +16,19 @@ try {
   // fallback to runtime generated id
 }
 
+// Production builds on Vercel serve the hashed /assets/ files from Cloudflare Pages instead (see
+// scripts/publish-assets.mjs), so those requests stop counting against Vercel. The page, the service
+// worker and the manifest stay on this domain. Local builds and previews are unchanged.
+const ASSET_HOST = process.env.VERCEL_ENV === 'production' ? (process.env.ASSET_HOST || '').replace(/\/+$/, '') : ''
+
 export default defineConfig({
+  experimental: ASSET_HOST
+    ? {
+        renderBuiltUrl(filename) {
+          return filename.startsWith('assets/') ? `${ASSET_HOST}/${filename}` : undefined
+        },
+      }
+    : undefined,
   define: {
     __APP_BUILD_ID__: JSON.stringify(appBuildId),
   },
@@ -43,11 +55,13 @@ export default defineConfig({
           'icon-v2-*.png',
           'icon.svg',
         ],
+        // the precache list names these files without a host; point them at where they really are
+        ...(ASSET_HOST ? { modifyURLPrefix: { 'assets/': `${ASSET_HOST}/assets/` } } : {}),
         globIgnores: ['**/version.json', '**/announcements.json'],
         runtimeCaching: [
           {
             // hashed files never change, so once fetched they are served from the device
-            urlPattern: ({ url }) => url.origin === self.location.origin && url.pathname.startsWith('/assets/'),
+            urlPattern: ({ url }) => url.pathname.startsWith('/assets/') && (url.origin === self.location.origin || url.hostname.endsWith('.pages.dev')),
             handler: 'CacheFirst',
             options: {
               cacheName: 'app-assets',

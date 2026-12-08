@@ -6,7 +6,7 @@
   "scripts": {
     "dev": "vite",
     "prebuild": "node scripts/generate-version.js",
-    "build": "vite build && node scripts/seo-pages.js",
+    "build": "vite build && node scripts/seo-pages.js && node scripts/publish-assets.mjs",
     "build:analyze": "vite build --mode analyze",
     "preview": "vite preview",
     "lint": "eslint .",
