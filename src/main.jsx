@@ -30,3 +30,11 @@ window.addEventListener("appinstalled", () => {
   window.__installPrompt = null;
   window.dispatchEvent(new Event("installprompt_changed"));
 });
+
+// Service worker. updateViaCache "all" lets the browser reuse sw.js for the few minutes its Cache-Control
+// allows (vercel.json) instead of asking Vercel on every open.
+if (!import.meta.env.DEV && "serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("/sw.js", { scope: "/", updateViaCache: "all" }).catch(() => {});
+  });
+}

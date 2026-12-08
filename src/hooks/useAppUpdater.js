@@ -84,7 +84,6 @@ export function useAppUpdater() {
 
     // Let the app start first; the check can wait for a quiet moment.
     const startTimer = setTimeout(checkForUpdate, 4000);
-    const interval = setInterval(checkForUpdate, CHECK_EVERY_MS);
 
     return () => {
       sw.removeEventListener("controllerchange", onControllerChange);
@@ -92,7 +91,6 @@ export function useAppUpdater() {
       window.removeEventListener("pagehide", applyWhenUnseen);
       window.removeEventListener("vite:preloadError", onPreloadError);
       clearTimeout(startTimer);
-      clearInterval(interval);
     };
   }, []);
 }

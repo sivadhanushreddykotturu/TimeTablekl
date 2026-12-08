@@ -36,8 +36,9 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
-      injectRegister: 'auto',
+      injectRegister: null, // registered in main.jsx (no extra registerSW.js request)
       workbox: {
+        inlineWorkboxRuntime: true, // one sw.js, not sw.js + workbox-*.js (each update check fetched both)
         skipWaiting: true,
         clientsClaim: true,
         cleanupOutdatedCaches: true, // 🚀 FORCE PURGE OLD SERVICE WORKERS ON NEW LIVE DEPLOY
