@@ -96,22 +96,89 @@ export function hasExamSeating(username = null) {
 }
 
 /**
- * Gets slot times based on campus
+ * The official KL timings for a campus, whatever the person has changed (Nanar and free rooms use these:
+ * room data is kept by slot number, so a personal time would point at the wrong rooms).
  * @param {string} username - 10-digit username/ID (optional, defaults to current user)
- * @returns {Object} Slot times object
  */
-export function getSlotTimes(username = null) {
-  // If username is provided, use it; otherwise get from localStorage
+export function getDefaultSlotTimes(username = null) {
   let targetUsername = username;
-  
   if (!targetUsername) {
     const credentials = JSON.parse(localStorage.getItem("erp_creds") || "{}");
     targetUsername = credentials.username;
   }
+  return detectCampus(targetUsername) === 'vijayawada' ? vijayawadaSlotTimes : hyderabadSlotTimes;
+}
 
-  const campus = detectCampus(targetUsername);
-  
-  return campus === 'vijayawada' ? vijayawadaSlotTimes : hyderabadSlotTimes;
+// ── personal class timings (Profile → Class timings) ──
+// Kept on this device as { "<campus>": { "<slot>": { start, end } } }, only for the slots that were changed.
+const CUSTOM_KEY = 'custom_slot_times';
+
+const campusKeyOf = (table) => (table === vijayawadaSlotTimes ? 'vijayawada' : 'hyderabad');
+
+function readCustom(table) {
+  try {
+    const all = JSON.parse(localStorage.getItem(CUSTOM_KEY) || '{}');
+    const own = all?.[campusKeyOf(table)];
+    return own && typeof own === 'object' ? own : {};
+  } catch {
+    return {};
+  }
+}
+
+const sameTime = (a, b) => a?.start === b?.start && a?.end === b?.end;
+
+/** Slots changed from the KL timings: { "3": { start, end } } (empty when nothing is changed). */
+export function getCustomSlotTimes(username = null) {
+  const table = getDefaultSlotTimes(username);
+  const custom = readCustom(table);
+  const kept = {};
+  Object.entries(custom).forEach(([slot, value]) => {
+    if (table[slot] && value?.start && value?.end && !sameTime(value, table[slot])) kept[slot] = value;
+  });
+  return kept;
+}
+
+export const hasCustomSlotTimes = () => Object.keys(getCustomSlotTimes()).length > 0;
+
+/** Keeps only what differs from the KL timings. Pass the whole table ({ 1: {start,end}, … }). */
+export function saveCustomSlotTimes(full, username = null) {
+  const table = getDefaultSlotTimes(username);
+  const changed = {};
+  Object.entries(full || {}).forEach(([slot, value]) => {
+    if (table[slot] && value?.start && value?.end && !sameTime(value, table[slot])) {
+      changed[slot] = { start: value.start, end: value.end };
+    }
+  });
+  try {
+    const all = JSON.parse(localStorage.getItem(CUSTOM_KEY) || '{}') || {};
+    const key = campusKeyOf(table);
+    if (Object.keys(changed).length) all[key] = changed;
+    else delete all[key];
+    if (Object.keys(all).length) localStorage.setItem(CUSTOM_KEY, JSON.stringify(all));
+    else localStorage.removeItem(CUSTOM_KEY);
+  } catch {
+    /* storage full: it just isn't kept */
+  }
+}
+
+/** Back to the KL timings, all slots at once. */
+export const resetCustomSlotTimes = (username = null) => saveCustomSlotTimes({}, username);
+
+/**
+ * Gets slot times based on campus, with the person's own changes laid over the KL timings.
+ * With nothing changed the campus table itself is returned.
+ * @param {string} username - 10-digit username/ID (optional, defaults to current user)
+ * @returns {Object} Slot times object
+ */
+export function getSlotTimes(username = null) {
+  const table = getDefaultSlotTimes(username);
+  const custom = getCustomSlotTimes(username);
+  if (Object.keys(custom).length === 0) return table;
+  const merged = { ...table };
+  Object.entries(custom).forEach(([slot, value]) => {
+    merged[slot] = value;
+  });
+  return merged;
 }
 
 /**

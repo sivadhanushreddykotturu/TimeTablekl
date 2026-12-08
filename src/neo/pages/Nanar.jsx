@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import NeoShell from "../Shell.jsx";
-import { getSlotTimes, formatTimeStr } from "../../utils/slotTimes";
+import { getDefaultSlotTimes, formatTimeStr } from "../../utils/slotTimes";
 import { DAYS, getTimeFormat } from "../../utils/schedule";
 import { blockCounts, freeRooms, groupByFloor, roomSlots, roomsEnabled, useRooms } from "../../utils/rooms";
 
@@ -103,7 +103,7 @@ export default function Nanar() {
   const enabled = roomsEnabled();
   const { rooms, status, updatedAt, retry } = useRooms();
   const [params] = useSearchParams();
-  const times = getSlotTimes();
+  const times = getDefaultSlotTimes(); // room data is by slot number, so these stay the official KL times
   const SLOTS = roomSlots();
   const format = getTimeFormat();
   const days = useMemo(nextSeven, []);

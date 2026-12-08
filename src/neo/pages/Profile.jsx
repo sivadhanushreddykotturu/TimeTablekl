@@ -47,7 +47,8 @@ import { clearInternals, internalsEnabled } from "../../utils/internals.js";
 import { clearHostelStatus, hostelEnabled, useHostelState } from "../../utils/hostel.js";
 import { outpassEnabled } from "../../utils/outpass.js";
 import { roomsEnabled } from "../../utils/rooms.js";
-import { hasExamSeating } from "../../utils/slotTimes";
+import { hasExamSeating, hasCustomSlotTimes } from "../../utils/slotTimes";
+import ClassTimingsSheet from "../components/ClassTimingsSheet.jsx";
 import { clearHandouts, handoutsEnabled } from "../../utils/handouts.js";
 import HostelCheckModal from "../components/HostelCheckModal.jsx";
 
@@ -60,6 +61,7 @@ const SEMESTER_NAMES = {
 
 export default function NeoProfile() {
   const navigate = useNavigate();
+  const [, setTimingsTick] = useState(0); // re-reads the "Class timings" row after the sheet changes them
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [semester, setSemester] = useState("odd");
@@ -361,6 +363,12 @@ export default function NeoProfile() {
           onClick={toggleTimeFormat}
         />
         <SettingsRow
+          icon={<MdSchedule size={24} />}
+          title="Class timings"
+          description={hasCustomSlotTimes() ? "Your own times are on" : "Official KL timings"}
+          onClick={() => setSheet("timings")}
+        />
+        <SettingsRow
           icon={<MdImage size={24} />}
           title="Event backgrounds"
           description="A subtle image behind Today during releases and events"
@@ -497,6 +505,8 @@ export default function NeoProfile() {
         </>
         )}
       </NeoModal>
+
+      <ClassTimingsSheet open={sheet === "timings"} onClose={() => setSheet(null)} onChanged={() => setTimingsTick((n) => n + 1)} />
 
       {/* semester sheet */}
       <NeoModal open={sheet === "semester"} title="Semester" onClose={() => setSheet(null)}>
