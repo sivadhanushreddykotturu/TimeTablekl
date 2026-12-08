@@ -1,4 +1,4 @@
-import { getSlotTimes, getMaxSlots, formatTimeStr } from "./slotTimes";
+import { getSlotTimes, getMaxSlots, formatTimeStr, classEndTime } from "./slotTimes";
 import { extractMainCode } from "./subjectMapper";
 
 const DAY_NAMES = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -66,7 +66,8 @@ export function mergeDaySlotsWithHours(slots = {}, maxSlots = 14) {
 
     const hours = endSlot - startSlot + 1;
     const startTimeRaw = slotTimes[startSlot]?.start || "";
-    const endTimeRaw = slotTimes[endSlot]?.end || "";
+    const nextFilled = entries.some(([slot, v]) => slot === endSlot + 1 && v && v !== "-");
+    const endTimeRaw = classEndTime(slotTimes, endSlot, nextFilled) || "";
     const startTime = startTimeRaw ? formatTimeStr(startTimeRaw, formatSetting) : `Slot ${startSlot}`;
     const endTime = endTimeRaw ? formatTimeStr(endTimeRaw, formatSetting) : `Slot ${endSlot}`;
     const slotLabel = startSlot === endSlot ? `Slot ${startSlot}` : `Slot ${startSlot}–${endSlot}`;

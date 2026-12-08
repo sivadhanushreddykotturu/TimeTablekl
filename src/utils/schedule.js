@@ -1,6 +1,6 @@
 // Shared schedule logic: turns the raw ERP timetable ({ Mon: { "1": "24AD3107-L - S-55 - RoomNo-M202", ... } })
 // into class blocks with real times, and answers "what is on now / what is next".
-import { getSlotTimes, getMaxSlots, formatTimeStr } from "./slotTimes";
+import { getSlotTimes, getMaxSlots, formatTimeStr, classEndTime } from "./slotTimes";
 import { getSubjectName, replaceCourseCodeWithCustomName } from "./subjectMapper";
 
 export const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -73,7 +73,8 @@ export function getDayBlocks(timetable, day) {
     }
 
     const start = slotTimes[startSlot].start;
-    const end = slotTimes[endSlot].end;
+    const nextFilled = entries.some(([slot, v]) => slot === endSlot + 1 && v && v !== "-");
+    const end = classEndTime(slotTimes, endSlot, nextFilled);
     blocks.push({
       content: value,
       startSlot,

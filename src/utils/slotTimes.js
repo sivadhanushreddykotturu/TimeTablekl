@@ -40,6 +40,20 @@ export const hyderabadSlotTimes = {
 };
 
 /**
+ * When a class really ends. Vijayawada's slot 10 is listed as 15:50-16:40, but a class that sits in slot 10
+ * with nothing in slot 11 (the usual last period of first years) finishes at 16:30. A class that runs on
+ * into slot 11, or has another class straight after it, keeps the listed time.
+ * @param {Object} slotTimes - the table in use (getSlotTimes())
+ * @param {number} endSlot - last slot of the class
+ * @param {boolean} nextFilled - whether the following slot has a class
+ */
+export function classEndTime(slotTimes, endSlot, nextFilled) {
+  const listed = slotTimes[endSlot]?.end;
+  if (slotTimes === vijayawadaSlotTimes && endSlot === 10 && !nextFilled) return '16:30';
+  return listed;
+}
+
+/**
  * Campus of an ID: the saved ERP campus when we have it, otherwise the ID pattern
  * @param {string} username - 10-digit username/ID
  * @returns {string} 'vijayawada' or 'hyderabad'
