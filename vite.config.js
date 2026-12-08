@@ -16,7 +16,19 @@ try {
   // fallback to runtime generated id
 }
 
+// Production builds on Vercel serve the hashed /assets/ files from Cloudflare Pages instead (see
+// scripts/publish-assets.mjs), so those requests stop counting against Vercel. The page, the service
+// worker and the manifest stay on this domain. Local builds and previews are unchanged.
+const ASSET_HOST = process.env.VERCEL_ENV === 'production' ? (process.env.ASSET_HOST || '').replace(/\/+$/, '') : ''
+
 export default defineConfig({
+  experimental: ASSET_HOST
+    ? {
+        renderBuiltUrl(filename) {
+          return filename.startsWith('assets/') ? `${ASSET_HOST}/${filename}` : undefined
+        },
+      }
+    : undefined,
   define: {
     __APP_BUILD_ID__: JSON.stringify(appBuildId),
   },
@@ -29,9 +41,33 @@ export default defineConfig({
         skipWaiting: true,
         clientsClaim: true,
         cleanupOutdatedCaches: true, // 🚀 FORCE PURGE OLD SERVICE WORKERS ON NEW LIVE DEPLOY
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
+        // Precache only the app shell. A deploy renames almost every route chunk (they import the
+        // entry chunk by hash), so precaching all of them made every user re-download ~25 files per
+        // deploy — that is what burned the Vercel request quota. Route chunks are cached the first
+        // time they are opened instead (see the /assets/ rule below), so a user only ever fetches
+        // the screens they actually use.
+        globPatterns: [
+          'index.html',
+          'assets/index-*.css',
+          'assets/js/index-*.js',
+          'assets/js/vendor-*.js',
+          'assets/fonts/*.woff2',
+          'icon-v2-*.png',
+          'icon.svg',
+        ],
+        // the precache list names these files without a host; point them at where they really are
+        ...(ASSET_HOST ? { modifyURLPrefix: { 'assets/': `${ASSET_HOST}/assets/` } } : {}),
         globIgnores: ['**/version.json', '**/announcements.json'],
         runtimeCaching: [
+          {
+            // hashed files never change, so once fetched they are served from the device
+            urlPattern: ({ url }) => url.pathname.startsWith('/assets/') && (url.origin === self.location.origin || url.hostname.endsWith('.pages.dev')),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'app-assets',
+              expiration: { maxEntries: 120, maxAgeSeconds: 60 * 60 * 24 * 60 },
+            },
+          },
           {
             urlPattern: /.*(?:version|announcements)\.json/i,
             handler: 'NetworkOnly'
