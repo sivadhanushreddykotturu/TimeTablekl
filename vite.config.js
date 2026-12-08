@@ -29,9 +29,31 @@ export default defineConfig({
         skipWaiting: true,
         clientsClaim: true,
         cleanupOutdatedCaches: true, // 🚀 FORCE PURGE OLD SERVICE WORKERS ON NEW LIVE DEPLOY
-        globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}'],
+        // Precache only the app shell. A deploy renames almost every route chunk (they import the
+        // entry chunk by hash), so precaching all of them made every user re-download ~25 files per
+        // deploy — that is what burned the Vercel request quota. Route chunks are cached the first
+        // time they are opened instead (see the /assets/ rule below), so a user only ever fetches
+        // the screens they actually use.
+        globPatterns: [
+          'index.html',
+          'assets/index-*.css',
+          'assets/js/index-*.js',
+          'assets/js/vendor-*.js',
+          'assets/fonts/*.woff2',
+          'icon-v2-*.png',
+          'icon.svg',
+        ],
         globIgnores: ['**/version.json', '**/announcements.json'],
         runtimeCaching: [
+          {
+            // hashed files never change, so once fetched they are served from the device
+            urlPattern: ({ url }) => url.origin === self.location.origin && url.pathname.startsWith('/assets/'),
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'app-assets',
+              expiration: { maxEntries: 120, maxAgeSeconds: 60 * 60 * 24 * 60 },
+            },
+          },
           {
             urlPattern: /.*(?:version|announcements)\.json/i,
             handler: 'NetworkOnly'
