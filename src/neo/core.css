@@ -3164,3 +3164,33 @@ body.np-body button.np-opt.is-wide { grid-column: 1 / -1; }
   .np-say, .np-opts, .np-bubble--you { animation: none; }
   .np-nanar-face i, .np-typing i { animation: none; }
 }
+
+/* ── Class timings sheet (Profile) ── */
+.np-timing { display: grid; gap: 8px; max-height: 52vh; overflow-y: auto; padding: 2px 2px 4px; }
+
+.np-timing__row {
+  display: grid;
+  grid-template-columns: 28px 1fr 18px 1fr 34px;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  background: var(--np-well);
+  border: 1px solid var(--np-line);
+  border-left: 3px solid transparent;
+  border-radius: var(--np-r);
+}
+
+.np-timing__row.is-changed { border-left-color: var(--np-acid); }
+.np-timing__row.has-problem { border-color: var(--np-pink); border-left-color: var(--np-pink); }
+
+.np-timing__slot { font: 700 14px/1 var(--np-font-ui); color: var(--np-cream); text-align: center; }
+.np-timing__to { font: 500 11px/1 var(--np-font-ui); color: var(--np-muted); text-align: center; }
+.np-timing__len { font: 600 11px/1 var(--np-font-ui); color: var(--np-muted); text-align: right; }
+
+body.np-body .np-timing .np-field__input { padding: 9px 8px; font-size: 14px; min-width: 0; }
+
+.np-timing__err { grid-column: 2 / -1; margin: 0; font: 500 12px/1.2 var(--np-font-ui); color: var(--np-pink-text); }
+
+.np-timing__sum { margin: 12px 2px 0; font: 500 12px/1.2 var(--np-font-ui); color: var(--np-muted); }
+
+.np-modal__actions button:disabled { opacity: 0.45; cursor: default; }

@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { MdExpandMore } from "react-icons/md";
-import { getSlotTimes, formatTimeStr } from "../../utils/slotTimes";
+import { getDefaultSlotTimes, formatTimeStr } from "../../utils/slotTimes";
 import { formatDuration, getTimeFormat } from "../../utils/schedule";
 import { DAY_INDEX, roomsNear, slotWord, useRooms } from "../../utils/rooms";
 
@@ -16,7 +16,7 @@ export default function GapRooms({ day, from, to, minutes, classRooms }) {
   const [more, setMore] = useState({});
   const { rooms, status, retry } = useRooms();
   const format = getTimeFormat();
-  const times = getSlotTimes();
+  const times = getDefaultSlotTimes(); // room data is by slot number, so these stay the official KL times
 
   const nearKey = classRooms.join(",");
   const found = useMemo(
