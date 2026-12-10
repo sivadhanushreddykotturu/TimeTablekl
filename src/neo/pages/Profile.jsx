@@ -402,7 +402,7 @@ export default function NeoProfile() {
         <SettingsRow
           icon={<MdInfo size={24} />}
           title="About"
-          description="Local-first, made at KL"
+          description="Local-first, built by Dhanush"
           onClick={() => setSheet("about")}
         />
       </SettingsGroup>
@@ -554,6 +554,9 @@ export default function NeoProfile() {
         <p className="np-note">
           Local-first PWA for KL University students. Your data never leaves this
           device. Fully vibecoded.
+        </p>
+        <p className="np-note" style={{ marginTop: 8 }}>
+          An independent project: not made, run or endorsed by KL University.
         </p>
         <p className="np-note" style={{ marginTop: 8 }}>
           Developed by{" "}
