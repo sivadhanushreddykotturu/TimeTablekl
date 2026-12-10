@@ -61,6 +61,7 @@ export const getAcademicYearCode = (academicYear) => {
 
 // Helper: reads stored session cookies (getCookies is an alias for getStoredCookies)
 import { getCookies } from "../../utils/storage.js";
+import { readProfile } from "../utils/profileCache.js";
 
 const _getStoredCookies = () => {
   const cookies = getCookies();
@@ -70,6 +71,16 @@ const _getStoredCookies = () => {
     device_id:   cookies?.kl_erp_device_id || "",
     server_id:   cookies?.SERVERID || "erp3",
   };
+};
+
+/**
+ * Tells the backend which campus an ID belongs to (the code saved from the ERP profile, e.g. "KLVZA"), so it can
+ * count users per campus. Only the ID's own saved campus is sent: a friend's ID has none saved here, so nothing is
+ * sent for it. Until the profile has been read once there is no campus to send either.
+ */
+const _appendCampus = (form, username) => {
+  const campus = (readProfile(username)?.campus || "").trim();
+  if (campus) form.append("campus", campus);
 };
 
 /** @param {FormData} form @param {{ useStoredCookies?: boolean }} options */
@@ -107,6 +118,7 @@ export const getFormData = (
   form.append("semester_id", SEMESTER_MAP[semester] || SEMESTER_MAP["even"]);
 
   _appendSessionCookies(form, options);
+  _appendCampus(form, username);
 
   return form;
 };
@@ -131,6 +143,7 @@ export const getSeatingFormData = (username, password, captcha, sessionId, optio
   form.append("password", password);
 
   _appendSessionCookies(form, options);
+  _appendCampus(form, username);
 
   return form;
 };
@@ -143,6 +156,7 @@ export const getRegisterDetailFormData = (username, password, registerHref, opti
   form.append("register_href", registerHref);
 
   _appendSessionCookies(form, options);
+  _appendCampus(form, username);
 
   return form;
 };
@@ -155,6 +169,7 @@ export const getMarksDetailFormData = (username, password, targetHref, options =
   form.append("target_href", targetHref);
 
   _appendSessionCookies(form, options);
+  _appendCampus(form, username);
 
   return form;
 };
