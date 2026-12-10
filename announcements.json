@@ -1,6 +1,6 @@
 {
   "active": true,
-  "type": "info",
-  "title": "Nowhere to sit? Nanar knows 🪑",
-  "message": "Need somewhere to sit between classes? Nanar finds empty classrooms at Vijayawada, Aziznagar and Bachupally.\n\nOpen Profile → Free rooms, pick a day, a time and a block, and Nanar lists what's empty.\n\nIn Week, tap a free gap between two classes to see empty rooms near your next one.\n\nNanar can make mistakes, so peek in before you settle."
+  "type": "critical",
+  "title": "The ERP is crawling, not us 🐌",
+  "message": "The college ERP is very slow right now. A fresh login can take 30+ seconds, so a sync may look stuck.\n\nYour timetable and attendance are saved on your phone, so the app still works. Open it, hit Sync once and give it a minute.\n\nPressing Sync again and again only makes it slower for everyone. It will speed up when the ERP does.\n\nIt's not your account or your password."
 }
