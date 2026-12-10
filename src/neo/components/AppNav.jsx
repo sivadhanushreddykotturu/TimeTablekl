@@ -1,13 +1,15 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useLocation } from "react-router-dom";
-import { MdHome, MdCalendarMonth, MdPieChart } from "react-icons/md";
+import { MdHome, MdCalendarMonth, MdPieChart, MdMeetingRoom, MdEventNote, MdSchool } from "react-icons/md";
 import JellyNav from "./JellyNav.jsx";
 import SideRail from "./SideRail.jsx";
 import KeyboardLayer from "./KeyboardLayer.jsx";
 import { avatarUrl, getAvatarSeed } from "../utils/avatar.js";
+import { roomsEnabled } from "../../utils/rooms.js";
+import { hasExamSeating } from "../../utils/slotTimes";
 
 // Screens that show the tab bar (everything inside the signed-in app).
-const NAV_ROUTES = /^\/(home|timetable|attendance|profile|grades|internals|outpass|handouts|subjects|maddys|exam)(\/|$)/;
+const NAV_ROUTES = /^\/(home|timetable|attendance|profile|grades|internals|outpass|handouts|subjects|maddys|exam|nanar)(\/|$)/;
 
 const LAPTOP = "(min-width: 1024px) and (hover: hover) and (pointer: fine)";
 
@@ -154,14 +156,23 @@ export default function AppNav() {
     },
   ];
 
-  const railItems = items.map((item) =>
-    item.to === "/profile"
-      ? { ...item, icon: <img className="np-side__avatar" src={avatarUrl(avatarSeed)} alt="" draggable={false} /> }
-      : { ...item, icon: React.cloneElement(item.icon, { size: 24 }) }
-  );
+  // the rail has room for more than the phone's four tabs: the screens people open most often
+  const avatar = <img className="np-side__avatar" src={avatarUrl(avatarSeed)} alt="" draggable={false} />;
+  const icon = (item) => React.cloneElement(item.icon, { size: 24 });
+  const [today, week, attendance] = items.slice(0, 3).map((item) => ({ ...item, icon: icon(item) }));
+  const railItems = [
+    today,
+    week,
+    attendance,
+    ...(roomsEnabled() ? [{ to: "/nanar", label: "Nanar", icon: <MdMeetingRoom size={24} /> }] : []),
+    ...(hasExamSeating() ? [{ to: "/exam", label: "Exams", icon: <MdEventNote size={24} /> }] : []),
+    { to: "/grades", label: "Grades", icon: <MdSchool size={24} /> },
+    { to: "/profile", label: "Profile", icon: avatar },
+  ];
 
   return (
     <>
+      {!pathname.startsWith("/nanar") && (
       <JellyNav
         items={items}
         compact={compact}
@@ -171,6 +182,7 @@ export default function AppNav() {
           else window.scrollTo({ top: 0, behavior: "smooth" });
         }}
       />
+      )}
       <SideRail items={railItems} showKeys={laptop} />
       {laptop && <KeyboardLayer />}
     </>

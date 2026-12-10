@@ -2365,6 +2365,18 @@ body.np-body button.np-avatarpick__upload {
     gap: 10px;
     width: 100%;
     padding: 0 10px;
+    min-height: 0;
+    overflow-y: auto;
+    scrollbar-width: none;
+  }
+  .np-side__items::-webkit-scrollbar { display: none; }
+
+  /* short laptop screens: tighter rail so every item and the key hints still fit */
+  @media (max-height: 820px) {
+    .np-side { padding-top: 14px; padding-bottom: 12px; }
+    .np-side__brand { margin-bottom: 14px; }
+    .np-side__items { gap: 4px; }
+    .np-side__item { padding: 8px 0 7px; gap: 3px; }
   }
 
   .np-side__item {

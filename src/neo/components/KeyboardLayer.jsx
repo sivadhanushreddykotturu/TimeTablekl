@@ -6,6 +6,8 @@ import Kbd from "./Kbd.jsx";
 import { MOD_KEY } from "../utils/keys.js";
 import { internalsEnabled } from "../../utils/internals.js";
 import { hasExamSeating } from "../../utils/slotTimes";
+import { roomsEnabled } from "../../utils/rooms.js";
+import { handoutsEnabled } from "../../utils/handouts.js";
 
 /**
  * Keyboard support for laptops: jump keys, a Ctrl/Cmd+K palette and a "?" cheat
@@ -23,16 +25,25 @@ const DESTINATIONS = [
   ...(internalsEnabled()
     ? [{ id: "internals", label: "Internals", to: "/internals", keys: "G I", words: "marks quiz exam weightage components" }]
     : []),
+  { id: "nanar", label: "Nanar · free rooms", to: "/nanar", keys: "G N", words: "empty classroom room sit chill find free" },
+  { id: "handouts", label: "Handouts", to: "/handouts", keys: "G H", words: "syllabus outcomes plan course" },
+  { id: "timings", label: "Class timings", to: "/profile?open=timings", keys: "G T", words: "slot times change edit reset period" },
   { id: "subjects", label: "Subject names", to: "/subjects", keys: "G S", words: "rename courses" },
   { id: "friends", label: "Friends' timetables", to: "/maddys", keys: "G F", words: "maddys docs compare" },
   { id: "calculator", label: "Attendance calculator", to: "/kl-attendance-calculator", keys: "G C", words: "kl erp weighted sick" },
 ];
 
 /** Exams only exists for Vijayawada IDs; checked when used, since someone can log in without reloading. */
-const visibleDestinations = () => DESTINATIONS.filter((d) => d.id !== "exams" || hasExamSeating());
+const visibleDestinations = () =>
+  DESTINATIONS.filter(
+    (d) =>
+      (d.id !== "exams" || hasExamSeating()) &&
+      (d.id !== "nanar" || roomsEnabled()) &&
+      (d.id !== "handouts" || handoutsEnabled())
+  );
 
 const KEY_TO_ID = { 1: "home", 2: "week", 3: "attendance", 4: "profile" };
-const G_TO_ID = { e: "exams", r: "grades", i: "internals", s: "subjects", f: "friends", c: "calculator" };
+const G_TO_ID = { e: "exams", r: "grades", i: "internals", s: "subjects", f: "friends", c: "calculator", n: "nanar", h: "handouts", t: "timings" };
 
 const shortcutRows = () => [
   ["Open the command palette", [`${MOD_KEY} K`]],
@@ -42,6 +53,9 @@ const shortcutRows = () => [
     ? ["Exams · Grades · Subjects · Friends · Calculator", ["G E", "G R", "G S", "G F", "G C"]]
     : ["Grades · Subjects · Friends · Calculator", ["G R", "G S", "G F", "G C"]],
   ...(internalsEnabled() ? [["Internals", ["G I"]]] : []),
+  ...(roomsEnabled() ? [["Nanar (free rooms)", ["G N"]]] : []),
+  ...(handoutsEnabled() ? [["Handouts", ["G H"]]] : []),
+  ["Class timings", ["G T"]],
   ["Sync now", ["R"]],
   ["Week: previous / next day", ["←", "→"]],
   ["Week: jump to today", ["T"]],

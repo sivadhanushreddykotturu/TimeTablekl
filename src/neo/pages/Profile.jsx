@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import {
   MdPerson,
   MdCalendarMonth,
@@ -68,7 +68,15 @@ export default function NeoProfile() {
   const [academicYear, setAcademicYear] = useState("");
   const [yearOptions, setYearOptions] = useState([]);
   const [avatarSeed, setAvatarSeed] = useState(getAvatarSeed);
-  const [sheet, setSheet] = useState(null); // "account" | "semester" | "about" | "avatar" | null
+  const [sheet, setSheet] = useState(null); // "account" | "semester" | "about" | "avatar" | "timings" | null
+  const [params, setParams] = useSearchParams();
+  // search and links can open a sheet directly: /profile?open=timings
+  useEffect(() => {
+    if (params.get("open") === "timings") {
+      setSheet("timings");
+      setParams({}, { replace: true });
+    }
+  }, [params, setParams]);
   const [pinLink, setPinLink] = useState("");
   const [avatarBusy, setAvatarBusy] = useState(false);
   const [avatarError, setAvatarError] = useState("");
