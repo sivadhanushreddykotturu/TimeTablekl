@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from "react";
 import { MdChevronRight, MdClose } from "react-icons/md";
 import AnnouncementSheet from "./AnnouncementSheet.jsx";
+import FeedbackSheet from "./FeedbackSheet.jsx";
 import { describeAnnouncement, fetchAnnouncement } from "../../utils/announcement.js";
 
 const DISMISSED_KEY = "announcement_dismissed";
@@ -8,13 +9,15 @@ const DISMISSED_KEY = "announcement_dismissed";
 /**
  * A single quiet line under the Today header. Tapping it opens the full text
  * in a sheet, so even a very long announcement never pushes the page around.
- * The X (or "Got it") hides that particular notice; a new one shows again.
+ * Closing the sheet or tapping the X hides that particular notice; a new one shows again. The sheet's button
+ * opens the feedback form right there.
  * (On desktop the mascot delivers it instead, so this hides itself there.)
  */
 export default function AnnouncementBanner() {
   const [announcement, setAnnouncement] = useState(null);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [leaving, setLeaving] = useState(false);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -27,7 +30,9 @@ export default function AnnouncementBanner() {
     };
   }, []);
 
-  if (!announcement) return null;
+  // the feedback form stays mounted after the notice is gone
+  const feedback = <FeedbackSheet open={feedbackOpen} onClose={() => setFeedbackOpen(false)} />;
+  if (!announcement) return feedback;
 
   const { type, Icon, title } = describeAnnouncement(announcement);
 
@@ -64,9 +69,14 @@ export default function AnnouncementBanner() {
       <AnnouncementSheet
         announcement={announcement}
         open={sheetOpen}
-        onClose={() => setSheetOpen(false)}
-        onConfirm={dismiss}
+        onClose={dismiss}
+        onConfirm={() => {
+          dismiss();
+          setFeedbackOpen(true);
+        }}
+        confirmLabel="Give feedback"
       />
+      {feedback}
     </>
   );
 }

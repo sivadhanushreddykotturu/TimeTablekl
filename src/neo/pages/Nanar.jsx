@@ -2,8 +2,8 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import NeoShell from "../Shell.jsx";
 import { getDefaultSlotTimes, formatTimeStr } from "../../utils/slotTimes";
-import { DAYS, getTimeFormat } from "../../utils/schedule";
-import { blockCounts, freeRooms, groupByFloor, roomSlots, roomsEnabled, useRooms } from "../../utils/rooms";
+import { DAYS, getDayBlocks, getTimeFormat } from "../../utils/schedule";
+import { blockCounts, blockOf, freeRooms, freeUntil, groupByFloor, roomSlots, roomsEnabled, roomsNear, useRooms } from "../../utils/rooms";
 
 // Nanar: a small question-and-answer helper (no AI). It asks for a day, a time and a block, then lists the empty classrooms,
 // and when the exact time has nothing it points at nearby times and other blocks.
@@ -34,6 +34,37 @@ function currentSlot(times, limit, now = new Date()) {
     if (minutes < eh * 60 + em) return slot;
   }
   return null;
+}
+
+const SOON = 60; // minutes: a gap that starts within this is worth mentioning
+const NEAR_SHOWN = 6;
+
+const minutesOf = (hhmm) => {
+  const [h, m] = hhmm.split(":").map(Number);
+  return h * 60 + m;
+};
+
+/**
+ * The free stretch in this person's own day that is on now or about to start, with a class still to come after it.
+ * { from, to, next, rooms: [class rooms around it] } or null.
+ */
+function ownGap(times, limit, now = new Date()) {
+  let blocks = [];
+  try {
+    blocks = getDayBlocks(JSON.parse(localStorage.getItem("timetable") || "null"), DAYS[now.getDay()]);
+  } catch {
+    return null;
+  }
+  if (!blocks.length) return null;
+  const minutes = now.getHours() * 60 + now.getMinutes();
+  const busy = (slot) => blocks.some((b) => slot >= b.startSlot && slot <= b.endSlot);
+  let from = currentSlot(times, limit, now);
+  while (from && from <= limit && busy(from)) from += 1;
+  if (!from || from > limit || minutesOf(times[from].start) - minutes > SOON) return null;
+  const next = blocks.find((b) => b.startSlot > from);
+  if (!next) return null;
+  const previous = [...blocks].reverse().find((b) => b.endSlot < from);
+  return { from, to: Math.min(next.startSlot - 1, limit), next, classRooms: [previous?.room, next.room].filter(Boolean) };
 }
 
 /** Nanar's little face: it blinks. */
@@ -143,6 +174,31 @@ export default function Nanar() {
   }, [step, block, start, rooms.length]);
 
   const range = (from, count) => `${formatTimeStr(times[from].start, format)} – ${formatTimeStr(times[from + count - 1].end, format)}`;
+  const shortTime = (slot) => formatTimeStr(times[slot].end, format).replace(/\s?[AP]M$/i, "");
+
+  // what Nanar can offer straight away: rooms for the person's own gap, or simply "right now"
+  const todayIdx = dayIndexOf(new Date());
+  const liveSlot = currentSlot(times, SLOTS);
+  const gap = ownGap(times, SLOTS);
+  let gapRooms = [];
+  if (gap && rooms.length) {
+    const free = freeRooms(rooms, todayIdx, gap.from, gap.to);
+    const nearNames = new Set(roomsNear(rooms, todayIdx, gap.from, gap.to, gap.classRooms).near.flatMap((entry) => entry.rooms));
+    const near = free.filter((room) => nearNames.has(room.name));
+    gapRooms = (near.length ? near : free)
+      .map((room) => ({ name: room.name, until: freeUntil(room, todayIdx, gap.from) }))
+      .sort((a, b) => b.until - a.until);
+  }
+  const nearBlock = gap ? blockOf(gap.next.room) : "";
+
+  const jump = (from, count, wantedBlock) => {
+    touched.current = true;
+    setDay(startOfDay(new Date()));
+    setStart(from);
+    setLength(count);
+    setBlock(wantedBlock);
+  };
+
   const dayIdx = day ? dayIndexOf(day) : 0;
   const stop = start != null && length != null ? start + length - 1 : start;
 
@@ -213,11 +269,36 @@ export default function Nanar() {
       </div>
 
       <div className="np-chat" onClickCapture={() => { touched.current = true; }}>
-        <Say delay={0}>Hey, I'm Nanar 👋 I sniff out empty classrooms so you've got somewhere to chill. Which day are we talking about?</Say>
+        {step === 0 && gap && gapRooms.length > 0 && (
+          <Say delay={0}>
+            You're free <b>{range(gap.from, gap.to - gap.from + 1)}</b>
+            {nearBlock ? `, and your next class is in ${nearBlock} block` : ""}. Empty for you:
+            <div className="np-chips np-chat__gap">
+              {gapRooms.slice(0, NEAR_SHOWN).map(({ name, until }) => (
+                <span key={name} className="np-roomchip">{name}<small>till {shortTime(until)}</small></span>
+              ))}
+              {gapRooms.length > NEAR_SHOWN && (
+                <button type="button" className="np-roomchip np-roomchip--more" onClick={() => jump(gap.from, gap.to - gap.from + 1, "")}>
+                  +{gapRooms.length - NEAR_SHOWN} more
+                </button>
+              )}
+            </div>
+          </Say>
+        )}
+        <Say delay={0}>
+          {gap && gapRooms.length > 0
+            ? "Want a different time? Pick a day."
+            : "Hey, I'm Nanar 👋 I sniff out empty classrooms so you've got somewhere to chill. Which day are we talking about?"}
+        </Say>
 
         {step === 0 ? (
           <>
             <Options grid>
+              {liveSlot && todayIdx !== 6 && (
+                <Opt wide active onClick={() => jump(liveSlot, 1, "")}>
+                  Right now · {formatTimeStr(times[liveSlot].start, format)}
+                </Opt>
+              )}
               {days.map(({ date, short }) => (
                 <Opt key={date.getTime()} onClick={() => setDay(date)}>{short}</Opt>
               ))}
@@ -333,7 +414,12 @@ export default function Nanar() {
                       <div key={floor} className="np-chat__floor">
                         <span className="np-chat__floorlabel">{floor === 0 ? "Ground floor" : `Floor ${floor}`}</span>
                         <div className="np-chips">
-                          {names.map((name) => <span key={name} className="np-roomchip">{name}</span>)}
+                          {names
+                            .map((name) => ({ name, until: freeUntil(rooms.find((r) => r.name === name), dayIdx, start) }))
+                            .sort((a, b) => b.until - a.until)
+                            .map(({ name, until }) => (
+                              <span key={name} className="np-roomchip">{name}<small>till {shortTime(until)}</small></span>
+                            ))}
                         </div>
                       </div>
                     ))}

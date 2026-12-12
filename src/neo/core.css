@@ -3206,3 +3206,7 @@ body.np-body .np-timing .np-field__input { padding: 9px 8px; font-size: 14px; mi
 .np-timing__sum { margin: 12px 2px 0; font: 500 12px/1.2 var(--np-font-ui); color: var(--np-muted); }
 
 .np-modal__actions button:disabled { opacity: 0.45; cursor: default; }
+
+/* Nanar: how long each room stays empty, and the rooms offered for your own gap */
+.np-chat .np-roomchip small { margin-left: 7px; font: 500 11px/1 var(--np-font-ui); color: var(--np-muted); }
+.np-chat__gap { margin-top: 12px; }

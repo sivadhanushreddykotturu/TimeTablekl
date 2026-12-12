@@ -35,6 +35,7 @@ import {
 import { eventBackgroundEnabled, setEventBackgroundEnabled } from "../../utils/eventTheme.js";
 import AvatarCropper from "../components/AvatarCropper.jsx";
 import Toast from "../../components/Toast.jsx";
+import FeedbackSheet from "../components/FeedbackSheet.jsx";
 import { BUILD_ID } from "../../utils/buildInfo.js";
 import { forceUpdate } from "../../utils/forceUpdate.js";
 import { useInstallPrompt } from "../../hooks/useInstallPrompt.js";
@@ -96,10 +97,6 @@ export default function NeoProfile() {
 
   // feedback state
   const [showFeedback, setShowFeedback] = useState(false);
-  const [feedbackType, setFeedbackType] = useState("Bug/Issue");
-  const [description, setDescription] = useState("");
-  const [contact, setContact] = useState("");
-  const [isSubmitting, setIsSubmitting] = useState(false);
 
   useEffect(() => {
     const creds = getCredentials();
@@ -223,46 +220,6 @@ export default function NeoProfile() {
     ["timetable", "timetable_last_sync", "examMode", "seatingPlan", "cached_attendance", "cached_attendance_time"]
       .forEach((key) => localStorage.removeItem(key));
     navigate("/");
-  };
-
-  const handleFeedbackSubmit = async (e) => {
-    e.preventDefault();
-    if (!navigator.onLine) {
-      setToast({ show: true, message: "You are offline. Connect to send feedback.", type: "error" });
-      return;
-    }
-    if (!description.trim()) {
-      setToast({ show: true, message: "Description cannot be empty.", type: "error" });
-      return;
-    }
-
-    setIsSubmitting(true);
-
-    const formUrl = 'https://docs.google.com/forms/d/e/1FAIpQLSdaATurLdf2plEOpdDZNVAm4U8Ws7WLv4uu9LwmRBQM5LAUzg/formResponse';
-    const formData = new FormData();
-    formData.append('entry.1620430637', feedbackType);
-    formData.append('entry.1057660527', description);
-    const submittedContact = username ? `${contact}:${username}` : contact;
-    formData.append('entry.1959359017', submittedContact);
-
-    try {
-      await fetch(formUrl, {
-        method: 'POST',
-        mode: 'no-cors',
-        body: formData,
-      });
-
-      setShowFeedback(false);
-      setDescription("");
-      setContact("");
-      setFeedbackType("Bug/Issue");
-      setToast({ show: true, message: "Feedback sent. Thank you!", type: "success" });
-    } catch (error) {
-      console.error('Error submitting feedback:', error);
-      setToast({ show: true, message: "Failed to send feedback. Try again.", type: "error" });
-    } finally {
-      setIsSubmitting(false);
-    }
   };
 
   const savedId = credsSnapshotRef.current.username;
@@ -621,50 +578,7 @@ export default function NeoProfile() {
         <p className="np-note np-dim" style={{ marginTop: 14 }}>Build {BUILD_ID}</p>
       </NeoModal>
 
-      {/* feedback modal */}
-      <NeoModal open={showFeedback} title="Send feedback" onClose={() => setShowFeedback(false)}>
-        <form onSubmit={handleFeedbackSubmit}>
-          <NeoSelect
-            id="np-fb-type"
-            label="What is this about?"
-            value={feedbackType}
-            onChange={(e) => setFeedbackType(e.target.value)}
-          >
-            <option>Bug/Issue</option>
-            <option>Suggestion/Idea</option>
-            <option>Other</option>
-          </NeoSelect>
-
-          <div className="np-field">
-            <div className="np-field__head">
-              <label className="np-field__label" htmlFor="np-fb-desc">Describe it</label>
-            </div>
-            <textarea
-              id="np-fb-desc"
-              className="np-field__input"
-              rows="5"
-              placeholder="Your feedback…"
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              required
-              style={{ resize: "vertical" }}
-            />
-          </div>
-
-          <NeoField
-            id="np-fb-contact"
-            label="Contact"
-            placeholder="Email or phone"
-            value={contact}
-            required
-            onChange={(e) => setContact(e.target.value)}
-          />
-
-          <NeoButton loading={isSubmitting} loadingText="Sending…">
-            Submit feedback
-          </NeoButton>
-        </form>
-      </NeoModal>
+      <FeedbackSheet open={showFeedback} onClose={() => setShowFeedback(false)} />
 
       {/* logout confirm */}
       <NeoModal open={showLogoutConfirm} title="Log out?" onClose={() => setShowLogoutConfirm(false)}>
