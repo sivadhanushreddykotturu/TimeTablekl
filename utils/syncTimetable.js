@@ -1,7 +1,6 @@
 import axios from "axios";
 import { getCredentials, handleSessionRefresh } from "./storage.js";
 import { getFormData, API_CONFIG } from "../src/config/api.js";
-import { readProfile } from "../src/utils/profileCache.js";
 
 export const syncTimetable = async (friendCredentials = null) => {
   const creds = friendCredentials || getCredentials();
@@ -21,10 +20,8 @@ export const syncTimetable = async (friendCredentials = null) => {
     "", 
     { useStoredCookies: friendCredentials ? false : true }
   );
-  // The saved campus code goes with your own timetable sync so the backend can note which rooms are in use
-  // (a friend's sync is never tagged: their campus isn't known here).
-  const campus = friendCredentials ? "" : readProfile(creds.username)?.campus;
-  if (campus) form.append("campus", campus);
+  // The saved campus code goes with every request (added in getFormData), which also lets the backend note
+  // which rooms are in use; a friend's ID has no campus saved here, so a friend's sync is never tagged.
   const res = await axios.post(API_CONFIG.FETCH_URL, form);
 
   if (res.data.success) {

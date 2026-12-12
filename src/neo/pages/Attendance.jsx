@@ -337,18 +337,18 @@ export default function NeoAttendance() {
       return;
     }
 
-    // Cache exists: check if fetched within 1 minute
+    // Cache exists: attendance barely moves within minutes, so only refetch when it is older than this
+    // (the Sync button and pull-to-refresh still fetch at once). Fewer calls for our server and the ERP.
     const now = Date.now();
     const lastFetchMs = cachedTime ? new Date(cachedTime).getTime() : 0;
     const diffMs = now - lastFetchMs;
-    const ONE_MINUTE_MS = 60 * 1000;
+    const REFRESH_AFTER_MS = 10 * 60 * 1000;
 
-    if (diffMs >= 0 && diffMs < ONE_MINUTE_MS) {
-      // Within 1 minute: do not refetch, save backend request
+    if (diffMs >= 0 && diffMs < REFRESH_AFTER_MS) {
       return;
     }
 
-    // After 1 minute (or missing timestamp): fetch in background while displaying cached data
+    // Older than that (or no timestamp): fetch in background while displaying cached data
     fetchAttendanceData({ isBackground: true });
   }, [friendCredentials, fetchAttendanceData]);
 

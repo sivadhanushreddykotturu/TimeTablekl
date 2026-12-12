@@ -117,6 +117,13 @@ export function freeRooms(rooms, day, from, to, block = "") {
   });
 }
 
+/** The last slot of the free stretch a room is in from `from` (that slot is assumed free). */
+export function freeUntil(room, day, from) {
+  let last = from;
+  while (last < room.n && !isBusy(room, day, last + 1)) last += 1;
+  return last;
+}
+
 /** [{ block, count }] — how many rooms are free in each block, the fullest first (zero-count blocks last, A to Z). */
 export function blockCounts(rooms, day, from, to) {
   const counts = new Map();
