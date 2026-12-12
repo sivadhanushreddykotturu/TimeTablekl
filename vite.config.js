@@ -55,6 +55,7 @@ export default defineConfig({
           'assets/fonts/*.woff2',
           'icon-v2-*.png',
           'icon.svg',
+          'manifest.json', // the page links it; without this every open asks Vercel for it again
         ],
         // the precache list names these files without a host; point them at where they really are
         ...(ASSET_HOST ? { modifyURLPrefix: { 'assets/': `${ASSET_HOST}/assets/` } } : {}),
