@@ -11,6 +11,7 @@ import {
   MdInstallMobile,
   MdFeedback,
   MdInfo,
+  MdSystemUpdate,
   MdLogout,
   MdPhotoCamera,
   MdImage,
@@ -35,6 +36,7 @@ import { eventBackgroundEnabled, setEventBackgroundEnabled } from "../../utils/e
 import AvatarCropper from "../components/AvatarCropper.jsx";
 import Toast from "../../components/Toast.jsx";
 import { BUILD_ID } from "../../utils/buildInfo.js";
+import { forceUpdate } from "../../utils/forceUpdate.js";
 import { useInstallPrompt } from "../../hooks/useInstallPrompt.js";
 import {
   clearCookies,
@@ -61,6 +63,7 @@ const SEMESTER_NAMES = {
 
 export default function NeoProfile() {
   const navigate = useNavigate();
+  const [updating, setUpdating] = useState(false);
   const [, setTimingsTick] = useState(0); // re-reads the "Class timings" row after the sheet changes them
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -398,6 +401,21 @@ export default function NeoProfile() {
           title="Send feedback"
           description="Report a bug or suggest an idea"
           onClick={() => setShowFeedback(true)}
+        />
+        <SettingsRow
+          icon={<MdSystemUpdate size={24} />}
+          title="Get the latest version"
+          description={updating ? "Updating…" : "Reload the newest app now. You stay logged in"}
+          disabled={updating}
+          onClick={async () => {
+            setUpdating(true);
+            try {
+              await forceUpdate(); // reloads the page
+            } catch {
+              setUpdating(false);
+              setToast({ show: true, message: "Couldn't reach the server. Check your connection and try again.", type: "error" });
+            }
+          }}
         />
         <SettingsRow
           icon={<MdInfo size={24} />}
