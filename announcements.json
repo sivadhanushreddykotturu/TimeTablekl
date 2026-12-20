@@ -1,6 +1,6 @@
 {
   "active": true,
   "type": "critical",
-  "title": "The ERP is crawling, not us  🐌",
-  "message": "The college ERP is very slow right now. A fresh login can take 30+ seconds, so a sync may look stuck.\n\nYour timetable and attendance are saved on your phone, so the app still works. Open it, hit Sync once and give it a minute.\n\nPressing Sync again and again only makes it slower for everyone. It will speed up when the ERP does.\n\nIt's not your account or your password."
+  "title": "Sync is down for now 🔌",
+  "message": "We can't reach the college ERP right now, so syncing and new logins won't work.\n\nAlready logged in? Your saved timetable and attendance are still here. Attendance won't update, so check the ERP itself before you plan a bunk.\n\nNo need to keep pressing Sync, and please don't log out, or you may not be able to get back in.\n\nIt's not your account or your password. We're working on it."
 }
