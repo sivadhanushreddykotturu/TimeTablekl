@@ -1,5 +1,5 @@
 {
-  "active": true,
+  "active": false,
   "type": "critical",
   "title": "Sync is down for now 🔌",
   "message": "We can't reach the college ERP right now, so syncing and new logins won't work.\n\nAlready logged in? Your saved timetable and attendance are still here. Attendance won't update, so check the ERP itself before you plan a bunk.\n\nNo need to keep pressing Sync, and please don't log out, or you may not be able to get back in.\n\nIt's not your account or your password. We're working on it."
