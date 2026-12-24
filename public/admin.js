@@ -195,6 +195,7 @@ const state = {
   liveImage: "", // path of the picture that is live now (relative to the branch)
   liveImageMobile: "",
   liveSeparate: false, // the live phone picture was chosen on its own, not made from the main one
+  liveDevices: [],
   own: null, // a new picture just for phones
   ownUrl: "",
   target: "main", // where the next picture chosen goes
@@ -224,7 +225,7 @@ function selectTarget(target) {
 
 /** What phones would show if published now. */
 function phonePreview() {
-  if (separate()) return state.ownUrl || (state.liveSeparate ? state.liveUrlMobile : "") || state.largeUrl || state.liveUrl;
+  if (separate()) return state.ownUrl || state.liveUrlMobile || state.liveUrl || state.largeUrl;
   if (state.largeUrl) return state.phoneUrl || state.largeUrl;
   return (state.liveSeparate ? "" : state.liveUrlMobile) || state.liveUrl;
 }
@@ -421,7 +422,7 @@ async function publishBackground() {
     showError("bg-error", separate() ? "Pick the laptop and tablet picture too." : "Pick a picture first.");
     return;
   }
-  if (separate() && !state.own && !state.liveSeparate) {
+  if (separate() && !state.own && !state.liveImage) {
     showError("bg-error", "Pick the phone picture, or untick the different picture for phones.");
     return;
   }
@@ -441,6 +442,8 @@ async function publishBackground() {
       const stamp = Date.now();
       let image = state.liveImage;
       let imageMobile = state.liveImageMobile;
+      // a different picture for phones, but none chosen now: they keep the one they have
+      if (separate() && !state.own) imageMobile = state.liveImageMobile || state.liveImage;
       // back to one picture everywhere: forget the phone's own one
       if (!separate() && state.liveSeparate) imageMobile = "";
       if (state.large) {
@@ -571,6 +574,7 @@ async function loadLive() {
     state.liveImage = hasImage ? theme.image : "";
     state.liveImageMobile = hasMobile ? theme.imageMobile : "";
     state.liveSeparate = hasMobile && theme.separateMobile === true;
+    state.liveDevices = hasImage && Array.isArray(theme.devices) ? theme.devices : [];
     $("separate").checked = state.liveSeparate;
     selectTarget("main");
     state.liveVersion = theme.version || "";
@@ -668,7 +672,8 @@ $("tab-feat-btn").onclick = () => selectTab("feat");
 $("f-publish").onclick = publishFeatures;
 $("fetch-pin").onclick = fetchPin;
 $("separate").addEventListener("change", () => {
-  selectTarget(state.large || state.liveImage ? "phone" : "main");
+  const phonesOnly = state.liveDevices.join() === "mobile";
+  selectTarget(!(state.large || state.liveImage) || phonesOnly ? "main" : "phone");
   renderPreview();
 });
 document.querySelectorAll("[data-target]").forEach((chip) => (chip.onclick = () => selectTarget(chip.dataset.target)));
