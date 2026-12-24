@@ -54,97 +54,78 @@
         </nav>
 
         <!-- BACKGROUND -->
-        <div id="tab-bg" class="grid">
-          <div class="col">
-            <section class="card" id="picture-card">
-              <h2>Picture</h2>
-              <label class="switch switch--row"><input id="separate" type="checkbox" /><span>Use a different picture on phones</span></label>
-              <div id="targets" class="chips targets" hidden>
-                <button type="button" class="chip is-on" data-target="main">Laptop and tablet picture</button>
-                <button type="button" class="chip" data-target="phone">Phone picture</button>
-              </div>
-              <label class="field">
-                <span>Pinterest link</span>
-                <div class="row">
-                  <input id="pin" type="url" inputmode="url" autocapitalize="none" placeholder="https://pin.it/… or a pin link" />
-                  <button id="fetch-pin" class="primary small">Fetch</button>
-                </div>
-              </label>
-              <div class="row row--center">
-                <span class="muted">or</span>
-                <label class="ghost file">
-                  Upload from this device
-                  <input id="file" type="file" accept="image/*" hidden />
-                </label>
-              </div>
-              <p class="muted hint">HD pictures are welcome: we make a sharp laptop size and a light phone size. You can also drop a picture here or paste one with Ctrl+V.</p>
-              <p id="img-info" class="muted" hidden></p>
-              <p id="img-warn" class="warn" hidden></p>
-              <p id="pin-error" class="error" role="alert" hidden></p>
-            </section>
+        <div id="tab-bg" class="steps">
+          <section class="card" id="picture-card">
+            <h2><em>1</em>Picture</h2>
+            <div class="seg">
+              <label><input type="radio" name="mode" id="same" checked /><span>Same on all screens</span></label>
+              <label><input type="radio" name="mode" id="separate" /><span>Phones get their own</span></label>
+            </div>
+            <div class="slots">
+              <button type="button" class="slot is-on" data-target="main"><span class="slot__img" id="thumb-main"></span><b id="slot-main-name">All screens</b><small>Tap, then add a picture</small></button>
+              <button type="button" class="slot" data-target="phone" id="slot-phone" hidden><span class="slot__img slot__img--tall" id="thumb-phone"></span><b>Phones</b><small>Tap, then add a picture</small></button>
+            </div>
+            <p class="adding">Adding a picture for <b id="adding-for">all screens</b></p>
+            <div class="row">
+              <input id="pin" type="url" inputmode="url" autocapitalize="none" placeholder="Paste a Pinterest link" aria-label="Pinterest link" />
+              <button id="fetch-pin" class="primary small">Fetch</button>
+              <label class="ghost file">Upload<input id="file" type="file" accept="image/*" hidden /></label>
+            </div>
+            <p class="muted hint">You can also drop a picture here, or paste one with Ctrl+V.</p>
+            <p id="img-info" class="muted" hidden></p>
+            <p id="img-warn" class="warn" hidden></p>
+            <p id="pin-error" class="error" role="alert" hidden></p>
+          </section>
 
-            <section class="card">
-              <h2>Where it shows</h2>
-              <div class="switches" id="devices">
-                <label class="switch"><input type="checkbox" value="mobile" checked /><span>Phones</span></label>
-                <label class="switch"><input type="checkbox" value="tablet" checked /><span>Tablets</span></label>
-                <label class="switch"><input type="checkbox" value="desktop" checked /><span>Laptops</span></label>
-              </div>
-              <div class="chips">
-                <button class="chip" data-preset="mobile">Phones only</button>
-                <button class="chip" data-preset="all">All devices</button>
-              </div>
-            </section>
-
-            <section class="card">
-              <h2>Look</h2>
-              <label class="field">
-                <span>Strength <b id="strength-val">50%</b></span>
-                <input id="strength" type="range" min="10" max="90" value="50" />
-              </label>
-              <label class="field">
-                <span>Focus left ↔ right <b id="fx-val">50%</b></span>
-                <input id="fx" type="range" min="0" max="100" value="50" />
-              </label>
-              <label class="field">
-                <span>Focus top ↕ bottom <b id="fy-val">20%</b></span>
-                <input id="fy" type="range" min="0" max="100" value="20" />
-              </label>
+          <section class="card">
+            <h2><em>2</em>How it looks</h2>
+            <p class="muted">The top of Today on each screen. Use the switch to show or hide it there.</p>
+            <div class="screens" id="devices">
+                <figure class="screen screen--phone">
+                  <div class="hero hero--phone" id="pv-phone"><div class="hero__img"></div><div class="hero__text"><i></i><b></b><u></u></div><span class="hero__off">Hidden</span></div>
+                  <label class="toggle"><input type="checkbox" value="mobile" checked /><span class="toggle__track"></span><span>Phone</span></label>
+                </figure>
+                <figure class="screen screen--tablet">
+                  <div class="hero hero--tablet" id="pv-tablet"><div class="hero__img"></div><div class="hero__text"><i></i><b></b><u></u></div><span class="hero__off">Hidden</span></div>
+                  <label class="toggle"><input type="checkbox" value="tablet" checked /><span class="toggle__track"></span><span>Tablet</span></label>
+                </figure>
+                <figure class="screen screen--laptop">
+                  <div class="hero hero--laptop" id="pv-laptop"><div class="hero__img"></div><div class="hero__text"><i></i><b></b><u></u></div><span class="hero__off">Hidden</span></div>
+                  <label class="toggle"><input type="checkbox" value="desktop" checked /><span class="toggle__track"></span><span>Laptop</span></label>
+                </figure>
+            </div>
+            <details class="adjust">
+              <summary>Adjust brightness and framing</summary>
+              <label class="field"><span>Strength <b id="strength-val">50%</b></span><input id="strength" type="range" min="10" max="90" value="50" /></label>
+              <label class="field"><span>Focus left ↔ right <b id="fx-val">50%</b></span><input id="fx" type="range" min="0" max="100" value="50" /></label>
+              <label class="field"><span>Focus top ↕ bottom <b id="fy-val">20%</b></span><input id="fy" type="range" min="0" max="100" value="20" /></label>
               <label class="switch switch--row"><input id="glow" type="checkbox" /><span>Coloured glow behind the picture</span></label>
-              <label class="field">
-                <span>Ends on (optional)</span>
-                <input id="expires" type="date" />
-              </label>
-            </section>
-          </div>
+            </details>
+          </section>
 
-          <div class="col">
-            <section class="card">
-              <h2>Preview</h2>
-              <p class="muted">What users will see at the top of Today.</p>
-              <div class="previews">
-                <figure>
-                  <div class="hero hero--phone" id="pv-phone"><div class="hero__img"></div><div class="hero__text"><i></i><b></b><u></u></div></div>
-                  <figcaption>Phone</figcaption>
-                </figure>
-                <figure>
-                  <div class="hero hero--laptop" id="pv-laptop"><div class="hero__img"></div><div class="hero__text"><i></i><b></b><u></u></div></div>
-                  <figcaption>Laptop</figcaption>
-                </figure>
-              </div>
-            </section>
+          <section class="card">
+            <h2><em>3</em>Until when</h2>
+            <div class="chips" id="until-chips">
+              <button type="button" class="chip" data-days="">Until I turn it off</button>
+              <button type="button" class="chip" data-days="0">Today only</button>
+              <button type="button" class="chip" data-days="2">3 days</button>
+              <button type="button" class="chip" data-days="6">1 week</button>
+            </div>
+            <label class="field"><span>Or pick the last day</span><input id="expires" type="date" /></label>
+            <p id="until-text" class="until"></p>
+          </section>
 
-            <section class="card">
-              <h2>Publish</h2>
-              <label class="switch switch--row"><input id="active" type="checkbox" checked /><span id="active-label">Background is ON</span></label>
-              <p id="bg-status" class="muted">Loading what is live now…</p>
-              <div class="row">
-                <button id="publish" class="primary">OK, publish</button>
-                <button id="turnoff" class="ghost danger">Turn off for everyone</button>
-              </div>
-              <p id="bg-error" class="error" role="alert" hidden></p>
-            </section>
-          </div>
+          <section class="card">
+            <h2><em>4</em>Publish</h2>
+            <label class="switch switch--row"><input id="active" type="checkbox" checked /><span id="active-label">Background is ON</span></label>
+            <p id="summary" class="summary"></p>
+            <p id="bg-status" class="muted">Loading what is live now…</p>
+            <div class="row">
+              <button id="publish" class="primary">OK, publish</button>
+              <button id="turnoff" class="ghost danger">Turn off for everyone</button>
+            </div>
+            <p id="bg-error" class="error" role="alert" hidden></p>
+          </section>
         </div>
 
         <!-- ANNOUNCEMENT -->

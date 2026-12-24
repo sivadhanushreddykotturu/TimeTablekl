@@ -219,8 +219,48 @@ const separate = () => $("separate").checked;
 
 function selectTarget(target) {
   state.target = separate() ? target : "main";
-  $("targets").hidden = !separate();
-  document.querySelectorAll("[data-target]").forEach((chip) => chip.classList.toggle("is-on", chip.dataset.target === state.target));
+  $("slot-phone").hidden = !separate();
+  $("slot-main-name").textContent = separate() ? "Tablets and laptops" : "All screens";
+  $("adding-for").textContent = !separate() ? "all screens" : state.target === "phone" ? "phones" : "tablets and laptops";
+  document.querySelectorAll("[data-target]").forEach((tile) => tile.classList.toggle("is-on", tile.dataset.target === state.target));
+}
+
+const isoDay = (date) =>
+  `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+const daysFromNow = (days) => {
+  const date = new Date();
+  date.setDate(date.getDate() + days);
+  return isoDay(date);
+};
+const prettyDay = (value) =>
+  new Date(`${value}T00:00:00`).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+
+/** The end date in words (the app shows it through the end of that day). */
+function renderUntil() {
+  const value = $("expires").value;
+  const text = !value
+    ? "It stays until you turn it off."
+    : value < isoDay(new Date())
+    ? "That day has passed, so nobody would see it."
+    : `Last day: ${prettyDay(value)}. It goes away by itself at midnight.`;
+  $("until-text").textContent = text;
+  document.querySelectorAll("#until-chips .chip").forEach((chip) => {
+    const days = chip.dataset.days;
+    chip.classList.toggle("is-on", days === "" ? !value : value === daysFromNow(Number(days)));
+  });
+}
+
+/** One sentence saying what publishing will do. */
+function renderSummary() {
+  const names = { mobile: "phones", tablet: "tablets", desktop: "laptops" };
+  const where = devicesChecked().map((d) => names[d]);
+  const list = where.length > 1 ? `${where.slice(0, -1).join(", ")} and ${where.at(-1)}` : where[0];
+  const value = $("expires").value;
+  $("summary").textContent = !$("active").checked
+    ? "Nobody will see a background."
+    : !where.length
+    ? "Every screen is switched off. Turn at least one on."
+    : `People on ${list} will see it ${value ? `until ${prettyDay(value)}` : "until you turn it off"}.`;
 }
 
 /** What phones would show if published now. */
@@ -233,13 +273,17 @@ function phonePreview() {
 function renderPreview() {
   const phoneUrl = phonePreview();
   const laptopUrl = state.largeUrl || state.liveUrl;
-  for (const [id, url] of [["pv-phone", phoneUrl], ["pv-laptop", laptopUrl]]) {
+  for (const [id, url] of [["pv-phone", phoneUrl], ["pv-tablet", laptopUrl], ["pv-laptop", laptopUrl]]) {
     const el = $(id);
+    el.closest(".screen").classList.toggle("is-off", !el.closest(".screen").querySelector("input").checked);
     el.style.setProperty("--img", url ? `url("${url}")` : "none");
     el.style.setProperty("--strength", String(Number($("strength").value) / 100));
     el.style.setProperty("--focus", focusValue());
     el.classList.toggle("hero--glow", $("glow").checked);
   }
+  for (const [id, url] of [["thumb-main", laptopUrl], ["thumb-phone", phoneUrl]]) $(id).style.backgroundImage = url ? `url("${url}")` : "none";
+  renderUntil();
+  renderSummary();
   $("strength-val").textContent = `${$("strength").value}%`;
   $("fx-val").textContent = `${$("fx").value}%`;
   $("fy-val").textContent = `${$("fy").value}%`;
@@ -576,6 +620,7 @@ async function loadLive() {
     state.liveSeparate = hasMobile && theme.separateMobile === true;
     state.liveDevices = hasImage && Array.isArray(theme.devices) ? theme.devices : [];
     $("separate").checked = state.liveSeparate;
+    $("same").checked = !state.liveSeparate;
     selectTarget("main");
     state.liveVersion = theme.version || "";
     state.liveUrl = hasImage ? `${RAW}${theme.image}${v}` : "";
@@ -671,11 +716,13 @@ $("tab-ann-btn").onclick = () => selectTab("ann");
 $("tab-feat-btn").onclick = () => selectTab("feat");
 $("f-publish").onclick = publishFeatures;
 $("fetch-pin").onclick = fetchPin;
-$("separate").addEventListener("change", () => {
-  const phonesOnly = state.liveDevices.join() === "mobile";
-  selectTarget(!(state.large || state.liveImage) || phonesOnly ? "main" : "phone");
-  renderPreview();
-});
+for (const id of ["same", "separate"]) {
+  $(id).addEventListener("change", () => {
+    const phonesOnly = state.liveDevices.join() === "mobile";
+    selectTarget(!(state.large || state.liveImage) || phonesOnly ? "main" : "phone");
+    renderPreview();
+  });
+}
 document.querySelectorAll("[data-target]").forEach((chip) => (chip.onclick = () => selectTarget(chip.dataset.target)));
 $("pin").addEventListener("keydown", (e) => e.key === "Enter" && fetchPin());
 
@@ -733,16 +780,21 @@ document.addEventListener("paste", (e) => {
 });
 
 for (const id of ["strength", "fx", "fy", "glow"]) $(id).addEventListener("input", renderPreview);
-document.querySelectorAll("[data-preset]").forEach((chip) => {
+document.querySelectorAll("#devices input").forEach((box) => box.addEventListener("change", renderPreview));
+$("expires").addEventListener("input", renderPreview);
+document.querySelectorAll("#until-chips .chip").forEach((chip) => {
   chip.onclick = () => {
-    const all = chip.dataset.preset === "all";
-    document.querySelectorAll("#devices input").forEach((i) => (i.checked = all || i.value === "mobile"));
+    $("expires").value = chip.dataset.days === "" ? "" : daysFromNow(Number(chip.dataset.days));
+    renderPreview();
   };
 });
 $("publish").onclick = publishBackground;
 $("turnoff").onclick = turnOff;
 $("a-publish").onclick = publishAnnouncement;
-$("active").addEventListener("change", syncActiveLabel);
+$("active").addEventListener("change", () => {
+  syncActiveLabel();
+  renderSummary();
+});
 
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.register("/sw.js", { scope: "/" }).catch(() => {});
