@@ -50,6 +50,7 @@
         <nav class="tabs" role="tablist">
           <button role="tab" id="tab-bg-btn" class="tab is-on" aria-selected="true">Background</button>
           <button role="tab" id="tab-ann-btn" class="tab" aria-selected="false">Announcement</button>
+          <button role="tab" id="tab-feat-btn" class="tab" aria-selected="false">Features</button>
         </nav>
 
         <!-- BACKGROUND -->
@@ -166,6 +167,26 @@
             <p id="a-status" class="muted">Loading what is live now…</p>
             <button id="a-publish" class="primary">OK, publish</button>
             <p id="a-error" class="error" role="alert" hidden></p>
+          </section>
+        </div>
+
+        <!-- FEATURES -->
+        <div id="tab-feat" class="grid grid--one" hidden>
+          <section class="card">
+            <h2>Features</h2>
+            <p class="muted">Untick to hide a feature in the app. No deploy needed; open apps pick it up within a few minutes.</p>
+            <div id="features">
+              <label class="switch switch--row"><input type="checkbox" value="nanar" checked /><span>Nanar (free rooms)</span></label>
+              <label class="switch switch--row"><input type="checkbox" value="internals" checked /><span>Internals</span></label>
+              <label class="switch switch--row"><input type="checkbox" value="handouts" checked /><span>Handouts</span></label>
+              <label class="switch switch--row"><input type="checkbox" value="grades" checked /><span>Grades</span></label>
+              <label class="switch switch--row"><input type="checkbox" value="exams" checked /><span>Exams</span></label>
+              <label class="switch switch--row"><input type="checkbox" value="outpass" checked /><span>Outpass</span></label>
+              <label class="switch switch--row"><input type="checkbox" value="friends" checked /><span>Friends' timetables</span></label>
+            </div>
+            <p id="f-status" class="muted">Loading what is live now…</p>
+            <button id="f-publish" class="primary" disabled>OK, publish</button>
+            <p id="f-error" class="error" role="alert" hidden></p>
           </section>
         </div>
       </section>

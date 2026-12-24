@@ -462,6 +462,43 @@ async function publishAnnouncement() {
   });
 }
 
+/* ---------------- features tab ---------------- */
+
+const featureBoxes = () => [...document.querySelectorAll("#features input")];
+
+/** Only an explicit false is off, the same rule the app uses. Publishing stays disabled until this has loaded. */
+async function loadFeatures() {
+  $("f-publish").disabled = true;
+  try {
+    const { data } = await readJson("features.json");
+    featureBoxes().forEach((box) => (box.checked = data[box.value] !== false));
+    const off = featureBoxes().filter((box) => !box.checked).length;
+    $("f-status").textContent = off ? `Live now: ${off} switched off` : "Live now: everything on";
+    $("f-publish").disabled = false;
+  } catch (error) {
+    $("f-status").textContent = error.message;
+  }
+}
+
+async function publishFeatures() {
+  showError("f-error", "");
+  const flags = Object.fromEntries(featureBoxes().map((box) => [box.value, box.checked]));
+  const off = featureBoxes().filter((box) => !box.checked).map((box) => box.parentElement.textContent.trim());
+  const summary = off.length ? `Switched off: ${off.join(", ")}` : "Everything on";
+  if (!(await confirmSheet("Publish these features?", summary))) return;
+
+  await busy(["f-publish"], async () => {
+    try {
+      const result = await saveJson("features.json", flags, off.length ? "features: switch some off" : "features: all on");
+      toast("Published. Users get it within a few minutes.", { link: result?.commit?.html_url || "" });
+      await loadFeatures();
+    } catch (error) {
+      showError("f-error", error.message);
+      toast(error.message, { error: true });
+    }
+  });
+}
+
 /* ---------------- what is live now ---------------- */
 
 async function loadLive() {
@@ -516,6 +553,7 @@ function showApp() {
   $("app").hidden = false;
   $("signout").hidden = false;
   loadLive();
+  loadFeatures();
 }
 
 function signOut() {
@@ -551,13 +589,12 @@ async function connect() {
 /* ---------------- wiring ---------------- */
 
 function selectTab(name) {
-  const bg = name === "bg";
-  $("tab-bg").hidden = !bg;
-  $("tab-ann").hidden = bg;
-  $("tab-bg-btn").classList.toggle("is-on", bg);
-  $("tab-ann-btn").classList.toggle("is-on", !bg);
-  $("tab-bg-btn").setAttribute("aria-selected", String(bg));
-  $("tab-ann-btn").setAttribute("aria-selected", String(!bg));
+  for (const tab of ["bg", "ann", "feat"]) {
+    const on = tab === name;
+    $(`tab-${tab}`).hidden = !on;
+    $(`tab-${tab}-btn`).classList.toggle("is-on", on);
+    $(`tab-${tab}-btn`).setAttribute("aria-selected", String(on));
+  }
 }
 
 $("connect").onclick = connect;
@@ -565,6 +602,8 @@ $("token").addEventListener("keydown", (e) => e.key === "Enter" && connect());
 $("signout").onclick = signOut;
 $("tab-bg-btn").onclick = () => selectTab("bg");
 $("tab-ann-btn").onclick = () => selectTab("ann");
+$("tab-feat-btn").onclick = () => selectTab("feat");
+$("f-publish").onclick = publishFeatures;
 $("fetch-pin").onclick = fetchPin;
 $("pin").addEventListener("keydown", (e) => e.key === "Enter" && fetchPin());
 
