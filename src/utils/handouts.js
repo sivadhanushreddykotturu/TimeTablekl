@@ -2,12 +2,14 @@
 // Handouts barely change, so both are kept on this device for a day; pull to refresh fetches them again.
 import { API_CONFIG } from "../config/api.js";
 import { erpCall, requireLogin } from "./erpCall.js";
+import { featureOn } from "./features.js";
 
 const LIST_PREFIX = "handouts_list_v1:";
 const DETAIL_PREFIX = "handout_v1:";
 const TTL = 24 * 60 * 60 * 1000;
 
-export const handoutsEnabled = () => Boolean(API_CONFIG.HANDOUTS_URL && API_CONFIG.HANDOUT_DETAIL_URL);
+export const handoutsEnabled = () =>
+  featureOn("handouts") && Boolean(API_CONFIG.HANDOUTS_URL && API_CONFIG.HANDOUT_DETAIL_URL);
 
 const period = () => `${localStorage.getItem("academicYear") || "2026-27"}:${localStorage.getItem("semester") || "odd"}`;
 

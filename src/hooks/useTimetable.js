@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { TIMETABLE_UPDATED } from "../utils/termRefresh.js";
 import { syncTimetable } from "../../utils/syncTimetable.js";
 import { trackEvent } from "../utils/analytics";
 
@@ -106,6 +107,11 @@ export function useTimetable(syncLocation) {
   }, [sync, showChanges]);
 
   const reload = useCallback(() => setTimetable(readStoredTimetable()), []);
+  // a new semester or year saved in Profile can finish fetching after this screen is already open
+  useEffect(() => {
+    window.addEventListener(TIMETABLE_UPDATED, reload);
+    return () => window.removeEventListener(TIMETABLE_UPDATED, reload);
+  }, [reload]);
   const clearChanges = useCallback(() => {
     setChanges([]);
     try {

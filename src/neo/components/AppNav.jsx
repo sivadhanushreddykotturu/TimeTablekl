@@ -7,6 +7,7 @@ import KeyboardLayer from "./KeyboardLayer.jsx";
 import { avatarUrl, getAvatarSeed } from "../utils/avatar.js";
 import { roomsEnabled } from "../../utils/rooms.js";
 import { hasExamSeating } from "../../utils/slotTimes";
+import { featureOn } from "../../utils/features.js";
 
 // Screens that show the tab bar (everything inside the signed-in app).
 const NAV_ROUTES = /^\/(home|timetable|attendance|profile|grades|internals|outpass|handouts|subjects|maddys|exam|nanar)(\/|$)/;
@@ -166,7 +167,7 @@ export default function AppNav() {
     attendance,
     ...(roomsEnabled() ? [{ to: "/nanar", label: "Nanar", icon: <MdMeetingRoom size={24} /> }] : []),
     ...(hasExamSeating() ? [{ to: "/exam", label: "Exams", icon: <MdEventNote size={24} /> }] : []),
-    { to: "/grades", label: "Grades", icon: <MdSchool size={24} /> },
+    ...(featureOn("grades") ? [{ to: "/grades", label: "Grades", icon: <MdSchool size={24} /> }] : []),
     { to: "/profile", label: "Profile", icon: avatar },
   ];
 

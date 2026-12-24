@@ -6,6 +6,7 @@ import axios from "axios";
 import { API_CONFIG } from "../config/api.js";
 import { getCredentials } from "../../utils/storage.js";
 import { readProfile } from "./profileCache.js";
+import { featureOn } from "./features.js";
 
 const KEY = "rooms_v2:";
 const FRESH_MS = 30 * 60 * 1000; // newer than this: no request at all
@@ -32,7 +33,7 @@ export function roomsCampus() {
 
 /** Whether this person's campus has room data, and the endpoint is configured. */
 export function roomsEnabled() {
-  return Boolean(API_CONFIG.ROOMS_URL && ROOM_CAMPUSES[roomsCampus()]);
+  return featureOn("nanar") && Boolean(API_CONFIG.ROOMS_URL && ROOM_CAMPUSES[roomsCampus()]);
 }
 
 /** Slots of each day this campus covers (what the screens offer). */

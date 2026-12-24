@@ -8,6 +8,8 @@ import GoogleAnalytics from "./components/GoogleAnalytics.jsx";
 import HomePage from "./neo/pages/Home.jsx";
 import AppNav from "./neo/components/AppNav.jsx";
 import { useAppUpdater } from "./hooks/useAppUpdater";
+import { useFeatures } from "./utils/features.js";
+import FeatureGate from "./neo/components/FeatureGate.jsx";
 import "./neo/neo.css";
 import "./neo/core.css";
 
@@ -77,6 +79,8 @@ const whenIdle = (fn) =>
 function App() {
   // New builds download in the background and swap in when the app isn't in use
   useAppUpdater();
+  // switches set on GitHub; a change re-renders the app
+  useFeatures();
   const isDesktop = useIsDesktop();
 
   // full-bleed dark canvas, app-wide
@@ -118,15 +122,15 @@ function App() {
                   <Route path="/home" element={<HomePage />} />
                   <Route path="/timetable" element={<TimetablePage />} />
                   <Route path="/subjects" element={<SubjectsPage />} />
-                  <Route path="/maddys" element={<MaddysPage />} />
-                  <Route path="/maddys/:id/class" element={<MaddyClassInfo />} />
-                  <Route path="/maddys/:id/timetable" element={<MaddyTimetable />} />
+                  <Route path="/maddys" element={<FeatureGate name="friends"><MaddysPage /></FeatureGate>} />
+                  <Route path="/maddys/:id/class" element={<FeatureGate name="friends"><MaddyClassInfo /></FeatureGate>} />
+                  <Route path="/maddys/:id/timetable" element={<FeatureGate name="friends"><MaddyTimetable /></FeatureGate>} />
                   <Route path="/attendance" element={<AttendancePage />} />
-                  <Route path="/grades" element={<GradesPage />} />
-                  <Route path="/internals" element={<InternalsPage />} />
-                  <Route path="/outpass" element={<OutpassPage />} />
-                  <Route path="/handouts" element={<HandoutsPage />} />
-                  <Route path="/nanar" element={<NanarPage />} />
+                  <Route path="/grades" element={<FeatureGate name="grades"><GradesPage /></FeatureGate>} />
+                  <Route path="/internals" element={<FeatureGate name="internals"><InternalsPage /></FeatureGate>} />
+                  <Route path="/outpass" element={<FeatureGate name="outpass"><OutpassPage /></FeatureGate>} />
+                  <Route path="/handouts" element={<FeatureGate name="handouts"><HandoutsPage /></FeatureGate>} />
+                  <Route path="/nanar" element={<FeatureGate name="nanar"><NanarPage /></FeatureGate>} />
                   <Route path="/profile" element={<ProfilePage />} />
                   <Route path="/exam" element={<ExamRoute />} />
                   <Route path="/kl-calculator" element={<CalculatorPage />} />
