@@ -3,6 +3,7 @@ import { FiChevronRight } from "react-icons/fi";
 
 /** A card of settings rows, with an optional caption above it. */
 export function SettingsGroup({ title, children }) {
+  if (React.Children.toArray(children).length === 0) return null; // every row switched off
   return (
     <section className="np-setgroup">
       {title && <h2 className="np-setgroup__title">{title}</h2>}

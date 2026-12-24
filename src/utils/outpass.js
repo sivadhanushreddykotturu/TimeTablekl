@@ -1,8 +1,10 @@
 // Hostel outpass through the backend: list, allowed in-times, apply local (hours) / home (days).
 import { API_CONFIG } from "../config/api.js";
 import { erpCall } from "./erpCall.js";
+import { featureOn } from "./features.js";
 
 export const outpassEnabled = () =>
+  featureOn("outpass") &&
   Boolean(
     API_CONFIG.OUTPASS_URL &&
       API_CONFIG.OUTPASS_INTIMES_URL &&

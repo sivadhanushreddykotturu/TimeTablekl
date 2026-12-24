@@ -8,6 +8,7 @@ import { internalsEnabled } from "../../utils/internals.js";
 import { hasExamSeating } from "../../utils/slotTimes";
 import { roomsEnabled } from "../../utils/rooms.js";
 import { handoutsEnabled } from "../../utils/handouts.js";
+import { featureOn } from "../../utils/features.js";
 
 /**
  * Keyboard support for laptops: jump keys, a Ctrl/Cmd+K palette and a "?" cheat
@@ -22,9 +23,7 @@ const DESTINATIONS = [
   { id: "profile", label: "Profile", to: "/profile", keys: "4", words: "account settings picture avatar semester" },
   { id: "exams", label: "Exams", to: "/exam", keys: "G E", words: "seating room schedule" },
   { id: "grades", label: "Grades", to: "/grades", keys: "G R", words: "marks cgpa sgpa results" },
-  ...(internalsEnabled()
-    ? [{ id: "internals", label: "Internals", to: "/internals", keys: "G I", words: "marks quiz exam weightage components" }]
-    : []),
+  { id: "internals", label: "Internals", to: "/internals", keys: "G I", words: "marks quiz exam weightage components" },
   { id: "nanar", label: "Nanar · free rooms", to: "/nanar", keys: "G N", words: "empty classroom room sit chill find free" },
   { id: "handouts", label: "Handouts", to: "/handouts", keys: "G H", words: "syllabus outcomes plan course" },
   { id: "timings", label: "Class timings", to: "/profile?open=timings", keys: "G T", words: "slot times change edit reset period" },
@@ -39,7 +38,10 @@ const visibleDestinations = () =>
     (d) =>
       (d.id !== "exams" || hasExamSeating()) &&
       (d.id !== "nanar" || roomsEnabled()) &&
-      (d.id !== "handouts" || handoutsEnabled())
+      (d.id !== "handouts" || handoutsEnabled()) &&
+      (d.id !== "internals" || internalsEnabled()) &&
+      (d.id !== "grades" || featureOn("grades")) &&
+      (d.id !== "friends" || featureOn("friends"))
   );
 
 const KEY_TO_ID = { 1: "home", 2: "week", 3: "attendance", 4: "profile" };
@@ -49,9 +51,15 @@ const shortcutRows = () => [
   ["Open the command palette", [`${MOD_KEY} K`]],
   ["Show this list", ["?"]],
   ["Today · Week · Attendance · Profile", ["1", "2", "3", "4"]],
-  hasExamSeating()
-    ? ["Exams · Grades · Subjects · Friends · Calculator", ["G E", "G R", "G S", "G F", "G C"]]
-    : ["Grades · Subjects · Friends · Calculator", ["G R", "G S", "G F", "G C"]],
+  [
+    [
+      hasExamSeating() && ["Exams", "G E"],
+      featureOn("grades") && ["Grades", "G R"],
+      ["Subjects", "G S"],
+      featureOn("friends") && ["Friends", "G F"],
+      ["Calculator", "G C"],
+    ],
+  ].map((list) => [list.filter(Boolean).map(([name]) => name).join(" · "), list.filter(Boolean).map(([, key]) => key)])[0],
   ...(internalsEnabled() ? [["Internals", ["G I"]]] : []),
   ...(roomsEnabled() ? [["Nanar (free rooms)", ["G N"]]] : []),
   ...(handoutsEnabled() ? [["Handouts", ["G H"]]] : []),

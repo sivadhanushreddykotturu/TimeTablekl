@@ -3,6 +3,7 @@
 // Until it is known (or for a friend, whose profile isn't read) the ID pattern is used:
 // XX0?0XXXXX (digit 3 is 0, digit 4 is anything, digit 5 is 0) = Vijayawada, any other 10-digit ID = Hyderabad.
 import { readProfile } from './profileCache.js';
+import { featureOn } from './features.js';
 
 const VIJAYAWADA_CAMPUS = 'KLVZA';
 
@@ -91,6 +92,7 @@ export function detectCampus(username) {
  * @param {string} username - ERP ID (optional, defaults to the logged-in user)
  */
 export function hasExamSeating(username = null) {
+  if (!featureOn("exams")) return false;
   const id = username || JSON.parse(localStorage.getItem("erp_creds") || "{}").username;
   return detectCampus(id) === 'vijayawada';
 }

@@ -9,11 +9,13 @@
 import axios from "axios";
 import { API_CONFIG, SEMESTER_MAP, getAcademicYearCode } from "../config/api.js";
 import { getCredentials } from "../../utils/storage.js";
+import { featureOn } from "./features.js";
 
 const SESSION_PREFIX = "internals_session_v2:";
 const LIST_TTL = 30 * 60 * 1000;
 
-export const internalsEnabled = () => Boolean(API_CONFIG.INTERNALS_URL && API_CONFIG.INTERNAL_COMPONENT_URL);
+export const internalsEnabled = () =>
+  featureOn("internals") && Boolean(API_CONFIG.INTERNALS_URL && API_CONFIG.INTERNAL_COMPONENT_URL);
 
 /** Results by `${PHPSESSID}|course|component`; links from another session are useless, so a new session starts empty. */
 const results = new Map();

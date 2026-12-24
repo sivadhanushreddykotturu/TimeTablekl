@@ -6,6 +6,7 @@ import { NeoField, NeoSelect, NeoButton } from "../NeoKit.jsx";
 import Toast from "../../components/Toast.jsx";
 import { syncTimetable } from "../../../utils/syncTimetable.js";
 import { getCurrentAcademicYearOptions, API_CONFIG, getFormData } from "../../config/api.js";
+import { featureOn } from "../../utils/features.js";
 import { trackEvent } from "../../utils/analytics";
 import { getSlotTimes, getMaxSlots, hasExamSeating } from "../../utils/slotTimes";
 import { internalsEnabled } from "../../utils/internals.js";
@@ -532,9 +533,11 @@ export default function NeoMaddys() {
               <button className="np-minibtn" onClick={() => goToMaddy(maddy, "attendance", "/attendance", friendState(maddy))}>
                 Attendance
               </button>
-              <button className="np-minibtn" onClick={() => goToMaddy(maddy, "grades", "/grades", friendState(maddy))}>
-                Grades
-              </button>
+              {featureOn("grades") && (
+                <button className="np-minibtn" onClick={() => goToMaddy(maddy, "grades", "/grades", friendState(maddy))}>
+                  Grades
+                </button>
+              )}
               {internalsEnabled() && (
                 <button className="np-minibtn" onClick={() => goToMaddy(maddy, "internals", "/internals", friendState(maddy))}>
                   Internals

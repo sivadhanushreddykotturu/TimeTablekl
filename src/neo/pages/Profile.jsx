@@ -51,6 +51,7 @@ import { clearHostelStatus, hostelEnabled, useHostelState } from "../../utils/ho
 import { outpassEnabled } from "../../utils/outpass.js";
 import { roomsEnabled } from "../../utils/rooms.js";
 import { hasExamSeating, hasCustomSlotTimes } from "../../utils/slotTimes";
+import { featureOn } from "../../utils/features.js";
 import ClassTimingsSheet from "../components/ClassTimingsSheet.jsx";
 import { clearHandouts, handoutsEnabled } from "../../utils/handouts.js";
 import HostelCheckModal from "../components/HostelCheckModal.jsx";
@@ -263,12 +264,14 @@ export default function NeoProfile() {
           description={`${SEMESTER_NAMES[semester] || semester} · ${academicYear}`}
           onClick={() => setSheet("semester")}
         />
-        <SettingsRow
-          icon={<MdPeople size={24} />}
-          title="Docs"
-          description="Friends' timetables and attendance"
-          onClick={() => navigate("/maddys")}
-        />
+        {featureOn("friends") && (
+          <SettingsRow
+            icon={<MdPeople size={24} />}
+            title="Docs"
+            description="Friends' timetables and attendance"
+            onClick={() => navigate("/maddys")}
+          />
+        )}
         {showOutpass && (
           <SettingsRow
             icon={<MdExitToApp size={24} />}
@@ -280,12 +283,14 @@ export default function NeoProfile() {
       </SettingsGroup>
 
       <SettingsGroup title="Study">
-        <SettingsRow
-          icon={<MdSchool size={24} />}
-          title="Grades"
-          description="CGPA, SGPA and marks"
-          onClick={() => navigate("/grades")}
-        />
+        {featureOn("grades") && (
+          <SettingsRow
+            icon={<MdSchool size={24} />}
+            title="Grades"
+            description="CGPA, SGPA and marks"
+            onClick={() => navigate("/grades")}
+          />
+        )}
         {internalsEnabled() && (
           <SettingsRow
             icon={<MdFactCheck size={24} />}
