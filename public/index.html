@@ -60,9 +60,11 @@
             <div class="seg">
               <label><input type="radio" name="mode" id="same" checked /><span>Same on all screens</span></label>
               <label><input type="radio" name="mode" id="separate" /><span>Phones get their own</span></label>
+              <label><input type="radio" name="mode" id="all" /><span>Every screen its own</span></label>
             </div>
             <div class="slots">
               <button type="button" class="slot is-on" data-target="main"><span class="slot__img" id="thumb-main"></span><b id="slot-main-name">All screens</b><small>Tap, then add a picture</small></button>
+              <button type="button" class="slot" data-target="tablet" id="slot-tablet" hidden><span class="slot__img" id="thumb-tablet"></span><b>Tablets</b><small>Tap, then add a picture</small></button>
               <button type="button" class="slot" data-target="phone" id="slot-phone" hidden><span class="slot__img slot__img--tall" id="thumb-phone"></span><b>Phones</b><small>Tap, then add a picture</small></button>
             </div>
             <p class="adding">Adding a picture for <b id="adding-for">all screens</b></p>
