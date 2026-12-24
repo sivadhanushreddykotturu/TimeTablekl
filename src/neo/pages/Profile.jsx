@@ -52,6 +52,7 @@ import { outpassEnabled } from "../../utils/outpass.js";
 import { roomsEnabled } from "../../utils/rooms.js";
 import { hasExamSeating, hasCustomSlotTimes } from "../../utils/slotTimes";
 import { featureOn } from "../../utils/features.js";
+import { refetchForNewTerm, termKey } from "../../utils/termRefresh.js";
 import ClassTimingsSheet from "../components/ClassTimingsSheet.jsx";
 import { clearHandouts, handoutsEnabled } from "../../utils/handouts.js";
 import HostelCheckModal from "../components/HostelCheckModal.jsx";
@@ -66,6 +67,7 @@ const SEMESTER_NAMES = {
 export default function NeoProfile() {
   const navigate = useNavigate();
   const [updating, setUpdating] = useState(false);
+  const termAtOpen = useRef("");
   const [, setTimingsTick] = useState(0); // re-reads the "Class timings" row after the sheet changes them
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
@@ -212,6 +214,20 @@ export default function NeoProfile() {
     localStorage.setItem("academicYear", value);
   };
 
+  /** Closing the semester sheet saves it; a different term is fetched straight away. */
+  const closeSemester = async () => {
+    setSheet(null);
+    if (termKey() === termAtOpen.current || !getCredentials()) return;
+    setToast({ show: true, message: "Saved. Fetching your timetable and attendance…", type: "success" });
+    const got = await refetchForNewTerm();
+    const failed = [!got.timetable && "timetable", !got.attendance && "attendance"].filter(Boolean);
+    setToast(
+      failed.length
+        ? { show: true, message: `Couldn't fetch your ${failed.join(" and ")}. Try Sync in a bit.`, type: "error" }
+        : { show: true, message: "Timetable and attendance updated.", type: "success" }
+    );
+  };
+
   const confirmLogout = () => {
     clearCredentials();
     clearCookies();
@@ -262,7 +278,10 @@ export default function NeoProfile() {
           icon={<MdCalendarMonth size={24} />}
           title="Semester"
           description={`${SEMESTER_NAMES[semester] || semester} · ${academicYear}`}
-          onClick={() => setSheet("semester")}
+          onClick={() => {
+            termAtOpen.current = termKey();
+            setSheet("semester");
+          }}
         />
         {featureOn("friends") && (
           <SettingsRow
@@ -497,9 +516,9 @@ export default function NeoProfile() {
       <ClassTimingsSheet open={sheet === "timings"} onClose={() => setSheet(null)} onChanged={() => setTimingsTick((n) => n + 1)} />
 
       {/* semester sheet */}
-      <NeoModal open={sheet === "semester"} title="Semester" onClose={() => setSheet(null)}>
+      <NeoModal open={sheet === "semester"} title="Semester" onClose={closeSemester}>
         <p className="np-note" style={{ marginBottom: 16 }}>
-          Used for every sync and fetch across the app.
+          Used for every sync and fetch across the app. Saving a change fetches your timetable and attendance again.
         </p>
         <div className="np-row">
           <NeoSelect
@@ -524,8 +543,8 @@ export default function NeoProfile() {
             ))}
           </NeoSelect>
         </div>
-        <NeoButton type="button" onClick={() => setSheet(null)}>
-          Done
+        <NeoButton type="button" onClick={closeSemester}>
+          Save
         </NeoButton>
       </NeoModal>
 

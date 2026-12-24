@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, useRef } from "react";
 import { useLocation } from "react-router-dom";
 import { MdCalculate, MdChevronRight, MdIosShare } from "react-icons/md";
 import axios from "axios";
+import { autoNameSubjects } from "../../utils/subjectAutoNames.js";
 import NeoShell, { NeoModal, NeoSkeleton } from "../Shell.jsx";
 import { NeoButton } from "../NeoKit.jsx";
 import BunkSimulatorModal from "../../components/BunkSimulatorModal";
@@ -153,7 +154,6 @@ export default function NeoAttendance() {
     };
   }, []);
 
-  const getField = (item, snake, pascal) => item[snake] ?? item[pascal] ?? "";
 
   const handleAttendanceSuccess = useCallback((attendance) => {
     const grouped = groupAttendanceByCourse(attendance);
@@ -170,52 +170,8 @@ export default function NeoAttendance() {
       friend_name: friendCredentials?.name || null
     });
 
-    // Auto-map empty subject names upon attendance fetch — runs for your own
-    // and friends' fetches alike, since nicknames are shared (matching codes
-    // get the same shortcut as on the main timetable).
-    try {
-      const savedMappings = JSON.parse(localStorage.getItem("subjectMappings") || "{}");
-      let madeChanges = false;
-
-      attendance.forEach(item => {
-        const code = getField(item, "course_code", "Coursecode");
-        const name = getField(item, "course_name", "Coursedesc");
-        if (code && name) {
-          const match = code.match(/^[A-Za-z0-9]+/);
-          const mainCode = match ? match[0] : code;
-
-          if (!savedMappings[mainCode]) {
-            const words = name.trim().split(/\s+/);
-            let acronym = "";
-            if (words.length === 1) {
-              acronym = words[0].substring(0, 5).toUpperCase();
-            } else {
-              words.forEach(word => {
-                if (
-                  word.length > 0 &&
-                  !["AND", "OF", "THE", "IN", "FOR", "TO"].includes(word.toUpperCase()) &&
-                  !word.match(/^[0-9]+$/) &&
-                  /^[A-Za-z0-9]/.test(word)
-                ) {
-                  acronym += word[0].toUpperCase();
-                }
-              });
-              acronym = acronym.substring(0, 5);
-            }
-            if (acronym) {
-              savedMappings[mainCode] = acronym;
-              madeChanges = true;
-            }
-          }
-        }
-      });
-
-      if (madeChanges) {
-        localStorage.setItem("subjectMappings", JSON.stringify(savedMappings));
-      }
-    } catch (err) {
-      console.error("Error auto-mapping subjects:", err);
-    }
+    // short names for new subjects, your own and friends' alike (nicknames are shared)
+    autoNameSubjects(attendance);
 
     if (!isMountedRef.current) return;
     setAttendanceData(attendance);
