@@ -26,8 +26,22 @@ const needsLogin = () => {
   return error;
 };
 
-/** Who we are reading: your own saved login and semester, or a friend's. */
-function whose(friend) {
+const ownTerm = () => ({
+  semester: localStorage.getItem("semester") || "odd",
+  year: localStorage.getItem("academicYear") || "2026-27",
+});
+
+/** The term before the one set in Profile: odd → last year's even, even → this year's odd, summer → this year's even. */
+export function previousTerm() {
+  const { semester, year } = ownTerm();
+  if (semester === "even") return { semester: "odd", year };
+  if (semester !== "odd") return { semester: "even", year };
+  const start = parseInt(year, 10) - 1;
+  return { semester: "even", year: `${start}-${String((start + 1) % 100).padStart(2, "0")}` };
+}
+
+/** Who we are reading: your own saved login (this term, or the one before), or a friend's. */
+function whose(friend, previous = false) {
   if (friend) {
     return {
       creds: { username: friend.username, password: friend.password },
@@ -37,15 +51,16 @@ function whose(friend) {
   }
   const creds = getCredentials();
   if (!creds) throw needsLogin();
+  const term = previous ? previousTerm() : ownTerm();
   return {
     creds,
-    semester: SEMESTER_MAP[localStorage.getItem("semester") || "odd"] || "1",
-    academic_year: getAcademicYearCode(localStorage.getItem("academicYear") || "2026-27"),
+    semester: SEMESTER_MAP[term.semester] || "1",
+    academic_year: getAcademicYearCode(term.year),
   };
 }
 
-const storeKey = (who) => `${SESSION_PREFIX}${who.creds.username}`;
 const periodKey = (who) => `${who.creds.username}|${who.academic_year}|${who.semester}`;
+const storeKey = (who) => `${SESSION_PREFIX}${periodKey(who)}`; // each term keeps its own session
 
 function readSession(who) {
   try {
@@ -117,8 +132,8 @@ const friendly = (error, friend) => {
 const listsInFlight = new Map();
 
 /** Courses for the semester. Reuses the stored list for a while; `force` logs a fresh list in. */
-export function loadInternals({ force = false, friend = null } = {}) {
-  const who = whose(friend);
+export function loadInternals({ force = false, friend = null, previous = false } = {}) {
+  const who = whose(friend, previous);
   // two callers at once (a re-render, a double tap) share one call: each call without cookies is an ERP login
   const key = storeKey(who);
   if (!listsInFlight.has(key)) {
@@ -162,14 +177,14 @@ const isLinkExpired = (error) =>
  * The raw marks table for one component. If the link has expired, refreshes the course list once,
  * finds the same component again by (course, name) and retries once. Never loops.
  */
-export async function loadComponent(courseCode, componentName, friend = null) {
-  const who = whose(friend);
+export async function loadComponent(courseCode, componentName, friend = null, previous = false) {
+  const who = whose(friend, previous);
 
   const find = (session) =>
     session.courses.find((c) => c.course_code === courseCode)?.components.find((c) => c.name === componentName);
 
   const saved = readSession(who);
-  let session = saved?.key === periodKey(who) ? saved : await loadInternals({ friend });
+  let session = saved?.key === periodKey(who) ? saved : await loadInternals({ friend, previous });
   const cacheKey = () => `${session.cookies.PHPSESSID}|${courseCode}|${componentName}`;
   if (results.has(cacheKey())) return results.get(cacheKey());
 
@@ -195,7 +210,7 @@ export async function loadComponent(courseCode, componentName, friend = null) {
   } catch (error) {
     if (!isLinkExpired(error)) throw friendly(error, friend);
     try {
-      session = await loadInternals({ force: true, friend });
+      session = await loadInternals({ force: true, friend, previous });
       res = await call(session);
     } catch (retryError) {
       throw friendly(retryError, friend);

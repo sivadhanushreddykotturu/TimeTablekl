@@ -5,7 +5,8 @@ import NeoShell, { NeoModal, NeoLoading, NeoSkeleton } from "../Shell.jsx";
 import GuestAuthModal from "../../components/GuestAuthModal.jsx";
 import { getCredentials } from "../../../utils/storage.js";
 import { titleCase } from "../../utils/text.js";
-import { clearInternals, formatMark, loadComponent, loadInternals, readComponent, totalsFor } from "../../utils/internals.js";
+import { clearInternals, formatMark, loadComponent, loadInternals,
+  previousTerm, readComponent, totalsFor } from "../../utils/internals.js";
 
 const KIND_LETTER = { summative: "S", formative: "F" };
 const keyOf = (course, component) => `${course.course_code}|${component.name}`;
@@ -172,23 +173,27 @@ export default function NeoInternals() {
   const [open, setOpen] = useState({});
   const [data, setData] = useState({});
   const [detail, setDetail] = useState(null);
+  const [previous, setPrevious] = useState(false); // look at last semester without changing Profile
+  const term = useRef(0); // bumps on each switch, so a slow answer for the other semester is ignored
   const [showGuestModal, setShowGuestModal] = useState(() => !friend && !getCredentials());
   const started = useRef(new Set());
 
   const fetchList = useCallback(async (force = false) => {
+    const asked = term.current;
     setIsLoading(true);
     setError(null);
     try {
-      const next = await loadInternals({ force, friend });
-      setSession(next);
+      const next = await loadInternals({ force, friend, previous });
+      if (asked === term.current) setSession(next);
     } catch (err) {
+      if (asked !== term.current) return;
       setSession(null);
       setError(err);
     } finally {
-      setIsLoading(false);
+      if (asked === term.current) setIsLoading(false);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [friend?.username, friend?.semester, friend?.academicYear]);
+  }, [friend?.username, friend?.semester, friend?.academicYear, previous]);
 
   useEffect(() => {
     if (friend || getCredentials()) fetchList(false);
@@ -208,11 +213,14 @@ export default function NeoInternals() {
 
   const fetchOne = async (course, component) => {
     const key = keyOf(course, component);
+    const asked = term.current;
     setData((prev) => ({ ...prev, [key]: { status: "loading" } }));
     try {
-      const res = await loadComponent(course.course_code, component.name, friend);
+      const res = await loadComponent(course.course_code, component.name, friend, previous);
+      if (asked !== term.current) return;
       setData((prev) => ({ ...prev, [key]: { status: "done", reading: readComponent(res) } }));
     } catch (err) {
+      if (asked !== term.current) return;
       started.current.delete(key);
       setData((prev) => ({ ...prev, [key]: { status: "error", message: err.message } }));
     }
@@ -231,12 +239,25 @@ export default function NeoInternals() {
       return true;
     });
 
+    const asked = term.current;
     const worker = async () => {
-      while (queue.length) {
+      while (queue.length && asked === term.current) {
         await fetchOne(course, queue.shift());
       }
     };
     await Promise.all([worker(), worker()]);
+  };
+
+  const switchTerm = (value) => {
+    if (value === previous) return;
+    term.current += 1;
+    started.current = new Set();
+    setSession(null);
+    setError(null);
+    setData({});
+    setOpen({});
+    setDetail(null);
+    setPrevious(value);
   };
 
   const openDetail = (course, component) => {
@@ -262,6 +283,17 @@ export default function NeoInternals() {
           <p className="np-pagehead__sub">Tap a subject to see its marks</p>
         )}
       </div>
+
+      {!friend && (
+        <div className="np-termswitch" role="group" aria-label="Semester">
+          <button type="button" className={`np-opt${previous ? "" : " is-active"}`} aria-pressed={!previous} onClick={() => switchTerm(false)}>
+            This semester
+          </button>
+          <button type="button" className={`np-opt${previous ? " is-active" : ""}`} aria-pressed={previous} onClick={() => switchTerm(true)}>
+            Previous · {previousTerm().semester === "even" ? "Even" : "Odd"} {previousTerm().year}
+          </button>
+        </div>
+      )}
 
       {isLoading ? (
         <NeoSkeleton variant="card" count={4} text="Fetching your internals…" />

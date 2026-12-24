@@ -3210,3 +3210,6 @@ body.np-body .np-timing .np-field__input { padding: 9px 8px; font-size: 14px; mi
 /* Nanar: how long each room stays empty, and the rooms offered for your own gap */
 .np-chat .np-roomchip small { margin-left: 7px; font: 500 11px/1 var(--np-font-ui); color: var(--np-muted); }
 .np-chat__gap { margin-top: 12px; }
+
+/* Internals: this semester / previous semester */
+.np-termswitch { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 0 0 14px; max-width: 420px; }
