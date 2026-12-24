@@ -28,3 +28,15 @@ The "event background": a subtle picture behind the Today header (new movie, eve
 - `accent`: optional `"#rrggbb"` tint
 
 Pictures live in `theme/`. The admin app makes both sizes for you; by hand, keep the phone one under about 100 KB and the laptop one under about 250 KB.
+
+## features.json
+
+Switches app features on and off. Change `true` to `false` and commit; no deploy needed. Open apps pick it up
+within a few minutes, on their next open or return to the app.
+
+- `nanar`: the free-rooms helper, and the free rooms inside the Week tab
+- `internals`, `handouts`, `grades`, `exams`, `outpass`: those screens
+- `friends`: friends' timetables (Docs)
+
+Only `false` switches something off: a missing name, or a missing file, means on. Keep the file valid JSON
+(no comma after the last line); a broken file is ignored and the last good switches stay.
