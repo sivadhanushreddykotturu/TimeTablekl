@@ -194,6 +194,10 @@ const state = {
   phoneUrl: "",
   liveImage: "", // path of the picture that is live now (relative to the branch)
   liveImageMobile: "",
+  liveSeparate: false, // the live phone picture was chosen on its own, not made from the main one
+  own: null, // a new picture just for phones
+  ownUrl: "",
+  target: "main", // where the next picture chosen goes
   liveVersion: "",
   liveUrl: "", // full links of the live pictures, for the preview
   liveUrlMobile: "",
@@ -210,8 +214,23 @@ function syncActiveLabel() {
   $("active-label").textContent = on ? "Background is ON: people will see it" : "Background is OFF: publishing will hide it";
 }
 
+const separate = () => $("separate").checked;
+
+function selectTarget(target) {
+  state.target = separate() ? target : "main";
+  $("targets").hidden = !separate();
+  document.querySelectorAll("[data-target]").forEach((chip) => chip.classList.toggle("is-on", chip.dataset.target === state.target));
+}
+
+/** What phones would show if published now. */
+function phonePreview() {
+  if (separate()) return state.ownUrl || (state.liveSeparate ? state.liveUrlMobile : "") || state.largeUrl || state.liveUrl;
+  if (state.largeUrl) return state.phoneUrl || state.largeUrl;
+  return (state.liveSeparate ? "" : state.liveUrlMobile) || state.liveUrl;
+}
+
 function renderPreview() {
-  const phoneUrl = state.phoneUrl || state.largeUrl || state.liveUrlMobile || state.liveUrl;
+  const phoneUrl = phonePreview();
   const laptopUrl = state.largeUrl || state.liveUrl;
   for (const [id, url] of [["pv-phone", phoneUrl], ["pv-laptop", laptopUrl]]) {
     const el = $(id);
@@ -253,6 +272,7 @@ function judgeQuality(width) {
 async function setPicture(source, { gotOriginal = true } = {}) {
   showError("pin-error", "");
   const bitmap = await createImageBitmap(source);
+  if (state.target === "phone") return setPhonePicture(bitmap, gotOriginal);
   const large = await resizeJpeg(bitmap, LAPTOP_WIDTH, 0.85);
   if (!large.blob) throw new Error("Could not read that picture.");
   // phones get their own, smaller file; if the picture is already that small one file does both jobs
@@ -286,6 +306,25 @@ async function setPicture(source, { gotOriginal = true } = {}) {
   warn.hidden = false;
   warn.className = quality.ok && gotOriginal ? "good" : "warn";
   warn.textContent = lines.join(" ");
+  renderPreview();
+}
+
+/** A picture used on phones only; laptops and tablets keep the other one. */
+async function setPhonePicture(bitmap, gotOriginal) {
+  const phone = await resizeJpeg(bitmap, PHONE_WIDTH, 0.86);
+  if (!phone.blob) throw new Error("Could not read that picture.");
+  if (state.ownUrl) URL.revokeObjectURL(state.ownUrl);
+  state.own = phone.blob;
+  state.ownUrl = URL.createObjectURL(phone.blob);
+  $("active").checked = true;
+  syncActiveLabel();
+  $("img-info").hidden = false;
+  $("img-info").textContent = `Phone picture: ${phone.width} × ${phone.height} · ${kb(phone.blob)}`;
+  const sharp = bitmap.width >= 800 && gotOriginal;
+  const warn = $("img-warn");
+  warn.hidden = false;
+  warn.className = sharp ? "good" : "warn";
+  warn.textContent = sharp ? "Sharp on phones." : "This picture is small and may look soft. Pick a larger one.";
   renderPreview();
 }
 
@@ -346,12 +385,20 @@ function describeTheme(theme) {
     theme.active ? `ON for ${where}` : "OFF, so people will not see it",
     `strength ${Math.round(theme.strength * 100)}%`,
     theme.expires ? `ends ${theme.expires}` : "",
-    state.large
-      ? `with the new picture (phone ${state.phone ? kb(state.phone) : "same"}, laptop ${kb(state.large)})`
-      : "keeping the current picture",
+    pictureSummary(),
   ]
     .filter(Boolean)
     .join(" · ");
+}
+
+function pictureSummary() {
+  if (separate()) {
+    const phone = state.own ? "a new picture" : "the current picture";
+    const main = state.large ? "a new picture" : "the current picture";
+    return `phones: ${phone} · laptops and tablets: ${main}`;
+  }
+  if (state.large) return `the new picture on every device (laptop ${kb(state.large)})`;
+  return state.liveSeparate ? "one picture on every device (the current laptop one)" : "keeping the current picture";
 }
 
 function toBase64(blob) {
@@ -371,7 +418,11 @@ async function publishBackground() {
     return;
   }
   if (!state.large && !state.liveImage) {
-    showError("bg-error", "Pick a picture first.");
+    showError("bg-error", separate() ? "Pick the laptop and tablet picture too." : "Pick a picture first.");
+    return;
+  }
+  if (separate() && !state.own && !state.liveSeparate) {
+    showError("bg-error", "Pick the phone picture, or untick the different picture for phones.");
     return;
   }
   const theme = themeFromControls();
@@ -390,18 +441,24 @@ async function publishBackground() {
       const stamp = Date.now();
       let image = state.liveImage;
       let imageMobile = state.liveImageMobile;
+      // back to one picture everywhere: forget the phone's own one
+      if (!separate() && state.liveSeparate) imageMobile = "";
       if (state.large) {
         image = `theme/event-${stamp}-l.jpg`;
         await saveImage(image, await toBase64(state.large), "theme: add event image (laptop size)");
-        imageMobile = "";
-        if (state.phone) {
+        if (!separate()) imageMobile = "";
+        if (!separate() && state.phone) {
           imageMobile = `theme/event-${stamp}-m.jpg`;
           await saveImage(imageMobile, await toBase64(state.phone), "theme: add event image (phone size)");
         }
       }
+      if (separate() && state.own) {
+        imageMobile = `theme/event-${stamp}-m.jpg`;
+        await saveImage(imageMobile, await toBase64(state.own), "theme: add event image (phones)");
+      }
       const result = await saveJson(
         "theme.json",
-        { ...theme, image, imageMobile, version: String(stamp) },
+        { ...theme, image, imageMobile, separateMobile: separate(), version: String(stamp) },
         theme.active ? "theme: publish event background" : "theme: switch event background off"
       );
       toast(theme.active ? "Published. Users get it within a few minutes." : "Switched off.", {
@@ -409,6 +466,8 @@ async function publishBackground() {
       });
       state.large = null;
       state.phone = null;
+      state.own = null;
+      state.ownUrl = "";
       await loadLive();
     } catch (error) {
       showError("bg-error", error.message);
@@ -511,6 +570,9 @@ async function loadLive() {
     const hasMobile = typeof theme.imageMobile === "string" && theme.imageMobile.trim() !== "";
     state.liveImage = hasImage ? theme.image : "";
     state.liveImageMobile = hasMobile ? theme.imageMobile : "";
+    state.liveSeparate = hasMobile && theme.separateMobile === true;
+    $("separate").checked = state.liveSeparate;
+    selectTarget("main");
     state.liveVersion = theme.version || "";
     state.liveUrl = hasImage ? `${RAW}${theme.image}${v}` : "";
     state.liveUrlMobile = hasMobile ? `${RAW}${theme.imageMobile}${v}` : "";
@@ -605,6 +667,11 @@ $("tab-ann-btn").onclick = () => selectTab("ann");
 $("tab-feat-btn").onclick = () => selectTab("feat");
 $("f-publish").onclick = publishFeatures;
 $("fetch-pin").onclick = fetchPin;
+$("separate").addEventListener("change", () => {
+  selectTarget(state.large || state.liveImage ? "phone" : "main");
+  renderPreview();
+});
+document.querySelectorAll("[data-target]").forEach((chip) => (chip.onclick = () => selectTarget(chip.dataset.target)));
 $("pin").addEventListener("keydown", (e) => e.key === "Enter" && fetchPin());
 
 /* upload from this device: a file button, drag and drop, or paste */

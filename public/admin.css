@@ -122,6 +122,8 @@ button { font: inherit; cursor: pointer; }
 .chips { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
 .chip { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: var(--soft); font-size: 13.5px; }
 .chip:hover { color: var(--cream); }
+.chip.is-on { background: var(--panel); color: var(--cream); border-color: transparent; }
+.targets { margin: 0 0 14px; }
 
 .howto { margin-top: 16px; color: var(--soft); font-size: 13.5px; }
 .howto summary { cursor: pointer; }
