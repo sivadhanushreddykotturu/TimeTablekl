@@ -7,7 +7,7 @@
 // Every call takes an optional `friend` ({ username, password, semester, academicYear }) to read a friend's
 // internals instead of your own. A friend's session is kept apart from yours.
 import axios from "axios";
-import { API_CONFIG, SEMESTER_MAP, getAcademicYearCode } from "../config/api.js";
+import { API_CONFIG, SEMESTER_MAP, getAcademicYearCode, isFriendLookup } from "../config/api.js";
 import { getCredentials } from "../../utils/storage.js";
 import { featureOn } from "./features.js";
 
@@ -99,7 +99,9 @@ const cookieFields = (c = {}) => ({
 
 async function post(url, fields) {
   try {
-    const res = await axios.post(url, new URLSearchParams(fields));
+    const body = new URLSearchParams(fields);
+    if (isFriendLookup(fields.username)) body.set("friend", "1");
+    const res = await axios.post(url, body);
     return res.data;
   } catch (error) {
     const status = error.response?.status || 0;

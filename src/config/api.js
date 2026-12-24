@@ -60,7 +60,7 @@ export const getAcademicYearCode = (academicYear) => {
 };
 
 // Helper: reads stored session cookies (getCookies is an alias for getStoredCookies)
-import { getCookies } from "../../utils/storage.js";
+import { getCookies, getCredentials } from "../../utils/storage.js";
 import { readProfile } from "../utils/profileCache.js";
 
 const _getStoredCookies = () => {
@@ -81,6 +81,16 @@ const _getStoredCookies = () => {
 const _appendCampus = (form, username) => {
   const campus = (readProfile(username)?.campus || "").trim();
   if (campus) form.append("campus", campus);
+};
+
+/** A request for an ID other than the one saved here is a friend lookup: the backend doesn't count it as a user. */
+export const isFriendLookup = (username) => {
+  const own = (getCredentials()?.username || "").trim().toLowerCase();
+  return Boolean(own) && String(username || "").trim().toLowerCase() !== own;
+};
+
+const _appendFriend = (form, username) => {
+  if (isFriendLookup(username)) form.append("friend", "1");
 };
 
 /** @param {FormData} form @param {{ useStoredCookies?: boolean }} options */
@@ -119,6 +129,7 @@ export const getFormData = (
 
   _appendSessionCookies(form, options);
   _appendCampus(form, username);
+  _appendFriend(form, username);
 
   return form;
 };
@@ -144,6 +155,7 @@ export const getSeatingFormData = (username, password, captcha, sessionId, optio
 
   _appendSessionCookies(form, options);
   _appendCampus(form, username);
+  _appendFriend(form, username);
 
   return form;
 };
@@ -157,6 +169,7 @@ export const getRegisterDetailFormData = (username, password, registerHref, opti
 
   _appendSessionCookies(form, options);
   _appendCampus(form, username);
+  _appendFriend(form, username);
 
   return form;
 };
@@ -170,6 +183,7 @@ export const getMarksDetailFormData = (username, password, targetHref, options =
 
   _appendSessionCookies(form, options);
   _appendCampus(form, username);
+  _appendFriend(form, username);
 
   return form;
 };
