@@ -27,7 +27,8 @@ export function parseClass(content) {
   const raw = (content || "").trim();
   const code = (raw.match(/^[A-Za-z0-9]+/) || [""])[0];
   const type = (raw.match(/^[A-Za-z0-9]+\s*[-_ ]\s*([LTPS])(?=$|[\s\-_])/i) || [])[1];
-  const room = (raw.match(/Room\s*No\.?\s*[-:]?\s*([A-Za-z0-9]+)/i) || [])[1];
+  // Hyderabad rooms like "RoomNo-K-104" keep the block and number together; a plain code like "M202" is unaffected.
+  const room = (raw.match(/Room\s*No\.?\s*[-:]?\s*([A-Za-z0-9]+(?:-[A-Za-z0-9]+)*)/i) || [])[1];
   const section = (raw.match(/(?:^|[\s\-_])S\s*-\s*(\d+)/i) || [])[1];
   const parsed = Boolean(code && (type || room));
 
