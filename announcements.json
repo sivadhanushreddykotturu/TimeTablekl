@@ -1,6 +1,6 @@
 {
-  "active": false,
-  "type": "critical",
-  "title": "Sync is down for now 🔌",
-  "message": "We can't reach the college ERP right now, so syncing and new logins won't work.\n\nAlready logged in? Your saved timetable and attendance are still here. Attendance won't update, so check the ERP itself before you plan a bunk.\n\nNo need to keep pressing Sync, and please don't log out, or you may not be able to get back in.\n\nIt's not your account or your password. We're working on it."
+  "active": true,
+  "type": "info",
+  "title": "Aziznagar/Bachupally: room numbers fixed 🏫",
+  "message": "If you're at Aziznagar or Bachupally, your classroom number might've been showing up wrong — just a letter like \"K\" instead of the full room, like K-104.\n\nThat's fixed now. To see it right away, go to Profile → Get the latest version. Otherwise it'll update on its own in a few hours.\n\nVijayawada folks — this one doesn't affect you, nothing to do here."
 }
